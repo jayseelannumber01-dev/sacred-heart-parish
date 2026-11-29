@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sacred Heart Church | Parish Family Register</title>
+<meta name="theme-color" content="#173e35">
+<style>
+:root{--green:#173e35;--green2:#245849;--gold:#c7a96b;--paper:#f5f4ef;--ink:#1e2925;--muted:#69756f;--line:#e2e6e1;--white:#fff;--red:#a33d35}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;text-align:center}
+.brand{width:58px;height:58px;border:1px solid #d8c99f;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:#e8d8ad;font-size:28px}
+header h1{font-size:19px;letter-spacing:1.3px;margin:0}header p{margin:5px 0 0;color:#e7e1d2;font-size:13px}
+.top{max-width:1100px;margin:auto;padding:14px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green2);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8ede9;color:var(--green)}button.danger{background:#f8e9e7;color:var(--red)}
+select,input,textarea{font:inherit;border:1px solid #d6ddd7;border-radius:8px;padding:10px;background:white;width:100%;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px #1a39230a}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:18px 0 10px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f3f6f3;border-radius:11px;padding:13px}.stat b{font-size:24px;color:var(--green);display:block}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#e8ede9;color:var(--green)}.tabs button.active{background:var(--green);color:white}
+.hidden{display:none!important}.hint{color:var(--muted);font-size:12px;line-height:1.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.tablewrap{overflow:auto}.member{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fbfcfa}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.notice{padding:11px;border-radius:9px;background:#edf4ef;color:#24513e;font-size:13px;margin:10px 0}.error{background:#fbeceb;color:#8b2e29}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:17px}.panel{padding:14px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="brand">♥</div><h1>SACRED HEART CHURCH</h1><p>MADHAGONDAPALLI · குடும்பப் பதிவேடு</p></header>
+<div class="top">
+  <div class="row" style="flex:0 1 auto"><select id="language" aria-label="Language" style="width:auto"><option value="en">English</option><option value="ta">தமிழ்</option></select><span id="connection" class="hint">Not connected</span></div>
+  <div class="row" style="flex:0 1 auto"><span id="userLabel" class="hint"></span><button id="logoutBtn" class="secondary hidden">Sign out / வெளியேறு</button></div>
+</div>
+<main>
+<section id="setupNotice" class="panel">
+<h2>Welcome / நல்வரவு</h2>
+<p>This parish register is ready to connect to its secure database. Follow the setup guide in <b>README.md</b>, then add the Supabase project URL and public anon key in <b>config.js</b>.</p>
+<p class="hint">இந்த இணையதளம் தரவுத்தளத்துடன் இணைக்கப்பட்ட பிறகே உண்மையான குடும்பத் தகவல்களைப் பதிவு செய்யவும்.</p>
+</section>
+<section id="loginPanel" class="panel hidden">
+<h2 data-en="Volunteer / Administrator Login" data-ta="தன்னார்வலர் / நிர்வாகி உள்நுழைவு">Volunteer / Administrator Login</h2>
+<div class="grid"><div class="field"><label>Email / மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password / கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button id="loginBtn">Sign in / உள்நுழை</button></div><p id="loginMessage" class="hint"></p>
+</section>
+<section id="appPanel" class="hidden">
+<div class="panel">
+<div class="row"><div><h2 data-en="Parish Dashboard" data-ta="பங்குத் தளமுகப்பு">Parish Dashboard</h2><p class="hint" data-en="Family register overview" data-ta="குடும்பப் பதிவேட்டின் சுருக்கம்">Family register overview</p></div><button id="refreshBtn" class="secondary">Refresh / புதுப்பி</button></div>
+<div class="stats"><div class="stat"><b id="familyCount">—</b><span data-en="Families" data-ta="குடும்பங்கள்">Families</span></div><div class="stat"><b id="memberCount">—</b><span data-en="Members" data-ta="உறுப்பினர்கள்">Members</span></div><div class="stat"><b id="anbiyamCount">—</b><span data-en="Anbiyams" data-ta="அன்பியங்கள்">Anbiyams</span></div><div class="stat"><b id="sacramentCount">—</b><span data-en="Sacramental entries" data-ta="திருவருட்சாதனப் பதிவுகள்">Sacramental entries</span></div></div>
+</div>
+<div class="panel">
+<div class="tabs"><button class="active" data-tab="register">New Family / புதிய குடும்பம்</button><button data-tab="families">Family Records / குடும்பப் பதிவுகள்</button></div>
+<div id="registerTab">
+<h2 style="margin-top:18px" data-en="Register a family" data-ta="குடும்பத்தைப் பதிவு செய்க">Register a family</h2>
+<form id="familyForm">
+<h3>Family details / குடும்ப விவரங்கள்</h3>
+<div class="grid">
+<div><label>Family head name / குடும்பத் தலைவர் பெயர் *</label><input name="head_name" required></div>
+<div><label>Mobile number / கைபேசி எண் *</label><input name="phone" type="tel" required></div>
+<div><label>House name or number / வீட்டின் பெயர் அல்லது எண்</label><input name="house_name"></div>
+<div><label>Anbiyam / அன்பியம்</label><input name="anbiyam"></div>
+<div class="field full"><label>Address / முகவரி *</label><textarea name="address" rows="2" required></textarea></div>
+<div><label>Village / ஊர்</label><input name="village" value="Madhagondapalli"></div>
+<div><label>Registration date / பதிவு தேதி</label><input name="registered_on" type="date"></div>
+</div>
+<h3>Family members / குடும்ப உறுப்பினர்கள்</h3>
+<div id="members"></div>
+<button type="button" class="secondary" id="addMember">+ Add member / உறுப்பினரைச் சேர்க்க</button>
+<div class="actions"><button type="submit">Save family / குடும்பத்தைச் சேமி</button></div>
+<p id="formMessage" class="hint"></p>
+</form>
+</div>
+<div id="familiesTab" class="hidden">
+<h2 style="margin-top:18px">Family records / குடும்பப் பதிவுகள்</h2>
+<div class="row"><input id="searchBox" placeholder="Search name, phone or family ID / தேடுக"><button id="searchBtn">Search / தேடு</button><button id="csvBtn" class="secondary">Export CSV</button></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Family ID</th><th>Family head</th><th>Phone</th><th>Anbiyam</th><th>Members</th></tr></thead><tbody id="familyRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div>
+</div>
+</div>
+</section>
+</main>
+<footer>Sacred Heart Church, Madhagondapalli · Parish records are confidential</footer>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let db=null, allFamilies=[], lang='en', memberIndex=0;
+function msg(el,text,error=false){el.textContent=text;el.className=error?'hint error':'hint'}
+function setLanguage(v){lang=v;document.documentElement.lang=v;document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[v]);}
+$('language').addEventListener('change',e=>setLanguage(e.target.value));
+function addMember(){const i=memberIndex++;const d=document.createElement('div');d.className='member';d.innerHTML=`<div class="row"><b>Member ${i+1} / உறுப்பினர் ${i+1}</b><button type="button" class="danger remove">Remove / நீக்கு</button></div><div class="grid"><div><label>Name / பெயர் *</label><input name="member_name" required></div><div><label>Relationship / உறவு முறை</label><input name="relationship" placeholder="Spouse, son, daughter..."></div><div><label>Date of birth / பிறந்த தேதி</label><input name="dob" type="date"></div><div><label>Gender / பாலினம்</label><select name="gender"><option value="">Select / தேர்வு</option><option>Female</option><option>Male</option><option>Other</option></select></div><div><label>Occupation / தொழில்</label><input name="occupation"></div><div><label>Marital status / திருமண நிலை</label><select name="marital_status"><option value="">Select / தேர்வு</option><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option></select></div><div><label>Member status / நிலை</label><select name="member_status"><option value="Living">Living / உயிருடன்</option><option value="Deceased">Deceased / காலமானவர்</option></select></div></div>`;d.querySelector('.remove').onclick=()=>d.remove();$('members').appendChild(d)}
+$('addMember').onclick=addMember;addMember();
+function showApp(session){$('setupNotice').classList.add('hidden');$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('userLabel').textContent=session.user.email;loadData()}
+async function loadData(){if(!db)return;try{const {data:f,error}=await db.from('families').select('id,family_code,head_name,phone,anbiyam,address,created_at').order('head_name');if(error)throw error;allFamilies=f||[];const {count:mc,error:me}=await db.from('family_members').select('*',{count:'exact',head:true});if(me)throw me;const {count:sc,error:se}=await db.from('sacramental_records').select('*',{count:'exact',head:true});if(se)throw se;$('familyCount').textContent=allFamilies.length;$('memberCount').textContent=mc??0;$('sacramentCount').textContent=sc??0;$('anbiyamCount').textContent=new Set(allFamilies.map(x=>x.anbiyam).filter(Boolean)).size;renderFamilies(allFamilies)}catch(e){console.error(e);alert('Could not load parish records. Check database setup and permissions. '+e.message)}}
+function renderFamilies(rows){$('familyRows').innerHTML='';if(!rows.length){$('familyRows').innerHTML='<tr><td colspan="5">No records found / பதிவுகள் இல்லை</td></tr>';return}rows.forEach(f=>{const tr=document.createElement('tr');[f.family_code||'',f.head_name||'',f.phone||'',f.anbiyam||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');td.textContent='View';tr.appendChild(td);$('familyRows').appendChild(tr)})}
+$('searchBtn').onclick=()=>{const q=$('searchBox').value.toLowerCase();renderFamilies(allFamilies.filter(f=>[f.family_code,f.head_name,f.phone,f.anbiyam].some(v=>(v||'').toLowerCase().includes(q))))};
+$('refreshBtn').onclick=loadData;
+$('csvBtn').onclick=()=>{const rows=[['Family ID','Family head','Phone','Anbiyam','Address'],...allFamilies.map(f=>[f.family_code,f.head_name,f.phone,f.anbiyam,f.address])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='sacred-heart-families.csv';a.click();URL.revokeObjectURL(a.href)};
+$('familyForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const form=new FormData(e.target);const payload={head_name:form.get('head_name'),phone:form.get('phone'),house_name:form.get('house_name'),anbiyam:form.get('anbiyam'),address:form.get('address'),village:form.get('village'),registered_on:form.get('registered_on')||null};try{const {data:f,error}=await db.from('families').insert(payload).select().single();if(error)throw error;const members=[...document.querySelectorAll('#members .member')].map(el=>{const x=new FormData();el.querySelectorAll('input,select').forEach(i=>x.append(i.name,i.value));return {family_id:f.id,full_name:x.get('member_name'),relationship:x.get('relationship'),date_of_birth:x.get('dob')||null,gender:x.get('gender')||null,occupation:x.get('occupation'),marital_status:x.get('marital_status'),member_status:x.get('member_status')}}).filter(m=>m.full_name);if(members.length){const {error:me}=await db.from('family_members').insert(members);if(me)throw me}msg($('formMessage'),'Family saved successfully. Family ID: '+f.family_code);e.target.reset();$('members').innerHTML='';memberIndex=0;addMember();await loadData()}catch(err){console.error(err);msg($('formMessage'),'Save failed: '+err.message,true)}};
+$('loginBtn').onclick=async()=>{msg($('loginMessage'),'Signing in...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)msg($('loginMessage'),error.message,true);else showApp(data.session)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent=''};
+if(window.PARISH_CONFIG?.supabaseUrl&&!window.PARISH_CONFIG.supabaseUrl.startsWith('PASTE_')&&window.PARISH_CONFIG?.supabaseAnonKey&&!window.PARISH_CONFIG.supabaseAnonKey.startsWith('PASTE_')){db=window.supabase.createClient(PARISH_CONFIG.supabaseUrl,PARISH_CONFIG.supabaseAnonKey);$('connection').textContent='Database configured';$('setupNotice').classList.add('hidden');$('loginPanel').classList.remove('hidden');db.auth.getSession().then(({data})=>{if(data.session)showApp(data.session)});db.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session)})}else{$('connection').textContent='Setup required'}
+</script>
+</body></html>
