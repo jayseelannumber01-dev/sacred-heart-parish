@@ -1,15 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sacred Heart Church | Parish Family Register</title>
 <meta name="theme-color" content="#173e35">
 <style>
 :root{--green:#173e35;--green2:#245849;--gold:#c7a96b;--paper:#f5f4ef;--ink:#1e2925;--muted:#69756f;--line:#e2e6e1;--white:#fff;--red:#a33d35}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--green);color:white;padding:0;text-align:center;overflow:hidden}
-.site-header-image{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;object-position:center;margin:0 auto}
+header{background:var(--green);color:white;padding:22px 18px 18px;text-align:center}
 .brand{width:58px;height:58px;border:1px solid #d8c99f;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:#e8d8ad;font-size:28px}
 header h1{font-size:19px;letter-spacing:1.3px;margin:0}header p{margin:5px 0 0;color:#e7e1d2;font-size:13px}
 .top{max-width:1100px;margin:auto;padding:14px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -33,7 +31,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="site-header"><img class="site-header-image" src="sacred-heart-header.jpg" alt="Sacred Heart Church, Madhagondapalli"></header>
+<header><div class="brand">♥</div><h1>SACRED HEART CHURCH</h1><p>MADHAGONDAPALLI · குடும்பப் பதிவேடு</p></header>
 <div class="top">
   <div class="row" style="flex:0 1 auto"><select id="language" aria-label="Language" style="width:auto"><option value="en">English</option><option value="ta">தமிழ்</option></select><span id="connection" class="hint">Not connected</span></div>
   <div class="row" style="flex:0 1 auto"><span id="userLabel" class="hint"></span><button id="logoutBtn" class="secondary hidden">Sign out / வெளியேறு</button></div>
@@ -52,10 +50,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section id="appPanel" class="hidden">
 <div class="panel">
 <div class="row"><div><h2 data-en="Parish Dashboard" data-ta="பங்குத் தளமுகப்பு">Parish Dashboard</h2><p class="hint" data-en="Family register overview" data-ta="குடும்பப் பதிவேட்டின் சுருக்கம்">Family register overview</p></div><button id="refreshBtn" class="secondary">Refresh / புதுப்பி</button></div>
-<div class="stats"><div class="stat"><b id="teenBoys">—</b><span>Teen boys (13–18)</span></div><div class="stat"><b id="teenGirls">—</b><span>Teen girls (13–18)</span></div><div class="stat"><b id="youthMen">—</b><span>Youth men (19–27)</span></div><div class="stat"><b id="youthWomen">—</b><span>Youth women (19–27)</span></div><div class="stat"><b id="familyCount">—</b><span data-en="Families" data-ta="குடும்பங்கள்">Families</span></div><div class="stat"><b id="memberCount">—</b><span data-en="Members" data-ta="உறுப்பினர்கள்">Members</span></div><div class="stat"><b id="anbiyamCount">—</b><span data-en="Anbiyams" data-ta="அன்பியங்கள்">Anbiyams</span></div><div class="stat"><b id="sacramentCount">—</b><span data-en="Sacramental entries" data-ta="திருவருட்சாதனப் பதிவுகள்">Sacramental entries</span></div></div>
+<div class="stats"><div class="stat"><b id="familyCount">—</b><span data-en="Families" data-ta="குடும்பங்கள்">Families</span></div><div class="stat"><b id="memberCount">—</b><span data-en="Members" data-ta="உறுப்பினர்கள்">Members</span></div><div class="stat"><b id="anbiyamCount">—</b><span data-en="Anbiyams" data-ta="அன்பியங்கள்">Anbiyams</span></div><div class="stat"><b id="sacramentCount">—</b><span data-en="Sacramental entries" data-ta="திருவருட்சாதனப் பதிவுகள்">Sacramental entries</span></div></div>
 </div>
 <div class="panel">
-<div class="tabs"><button class="active" data-tab="register">New Family / புதிய குடும்பம்</button><button data-tab="families">Family Records / குடும்பப் பதிவுகள்</button><button data-tab="groups">Teens & Youth / இளையோர்</button></div>
+<div class="tabs"><button class="active" data-tab="register">New Family / புதிய குடும்பம்</button><button data-tab="families">Family Records / குடும்பப் பதிவுகள்</button></div>
 <div id="registerTab">
 <h2 style="margin-top:18px" data-en="Register a family" data-ta="குடும்பத்தைப் பதிவு செய்க">Register a family</h2>
 <form id="familyForm">
@@ -64,37 +62,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <div><label>Family head name / குடும்பத் தலைவர் பெயர் *</label><input name="head_name" required></div>
 <div><label>Mobile number / கைபேசி எண் *</label><input name="phone" type="tel" required></div>
 <div><label>House name or number / வீட்டின் பெயர் அல்லது எண்</label><input name="house_name"></div>
-<div><label>Anbiyam / அன்பியம் *</label><select name="anbiyam" required><option value="">Select Anbiyam / அன்பியத்தைத் தேர்ந்தெடுக்கவும்</option><option>Francis Xavier</option><option>Arulanandar</option><option>St.Thomas</option><option>Lourdu Annai</option><option>Alphonsa</option><option>Velankanni</option><option>Madhalen Marya</option><option>Fatima Annai</option><option>Kuzhanthai Teresa</option><option>Sagaya Annai</option><option>Antony</option><option>St.Joseph</option></select></div>
+<div><label>Anbiyam / அன்பியம்</label><input name="anbiyam"></div>
 <div class="field full"><label>Address / முகவரி *</label><textarea name="address" rows="2" required></textarea></div>
 <div><label>Village / ஊர்</label><input name="village" value="Madhagondapalli"></div>
 <div><label>Registration date / பதிவு தேதி</label><input name="registered_on" type="date"></div>
-<div class="field full"><label>Family GPS location / குடும்பத்தின் GPS இடம்</label><div class="row"><button type="button" id="getLocationBtn" class="secondary">Get current GPS location</button><span id="gpsStatus" class="hint">Location not captured</span></div><input type="hidden" name="gps_latitude" id="gpsLatitude"><input type="hidden" name="gps_longitude" id="gpsLongitude"><p class="hint">Ask the family for permission before capturing their home location.</p></div>
 </div>
 <h3>Family members / குடும்ப உறுப்பினர்கள்</h3>
 <div id="members"></div>
-<datalist id="placeSuggestions">
-  <option value="Madhagondapalli">
-  <option value="Madhagondapalli Parish Church">
-  <option value="Hosur">
-  <option value="Krishnagiri">
-</datalist>
 <button type="button" class="secondary" id="addMember">+ Add member / உறுப்பினரைச் சேர்க்க</button>
-<div class="actions"><button type="submit">Save family / குடும்பத்தைச் சேமி</button><button type="button" id="cancelEditBtn" class="secondary hidden">Cancel edit / ரத்து செய்</button></div>
+<div class="actions"><button type="submit">Save family / குடும்பத்தைச் சேமி</button></div>
 <p id="formMessage" class="hint"></p>
 </form>
 </div>
 <div id="familiesTab" class="hidden">
 <h2 style="margin-top:18px">Family records / குடும்பப் பதிவுகள்</h2>
-<div class="row"><input id="searchBox" placeholder="Search name, phone or family ID / தேடுக"><button id="searchBtn">Search / தேடு</button><button id="csvBtn" class="secondary">Export CSV</button></div><div id="adminFilterWrap" class="hidden" style="margin-top:12px"><label for="anbiyamFilter">Admin: view families by Anbiyam</label><select id="anbiyamFilter"><option value="all">All Anbiyams</option><option>Francis Xavier</option><option>Arulanandar</option><option>St.Thomas</option><option>Lourdu Annai</option><option>Alphonsa</option><option>Velankanni</option><option>Madhalen Marya</option><option>Fatima Annai</option><option>Kuzhanthai Teresa</option><option>Sagaya Annai</option><option>Antony</option><option>St.Joseph</option></select></div>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Family ID</th><th>Family head</th><th>Phone</th><th>Anbiyam</th><th>Members</th><th>Actions</th></tr></thead><tbody id="familyRows"><tr><td colspan="6">Sign in to view records.</td></tr></tbody></table></div>
-</div>
-<div id="groupsTab" class="hidden">
-<h2 style="margin-top:18px">Teens & Youth / இளையோர்</h2>
-<p class="hint">Age is calculated from date of birth. Teens: 13–18; Youth: 19–27. Male and female members are shown separately.</p>
-<div class="panel"><h3>Teen boys (13–18) / இளம் ஆண்கள்</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="teenMaleRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div></div>
-<div class="panel"><h3>Teen girls (13–18) / இளம் பெண்கள்</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="teenFemaleRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div></div>
-<div class="panel"><h3>Youth men (19–27) / இளைஞர்கள்</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="youthMaleRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div></div>
-<div class="panel"><h3>Youth women (19–27) / இளம் பெண்கள்</h3><div class="tablewrap"><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="youthFemaleRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div></div>
+<div class="row"><input id="searchBox" placeholder="Search name, phone or family ID / தேடுக"><button id="searchBtn">Search / தேடு</button><button id="csvBtn" class="secondary">Export CSV</button></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Family ID</th><th>Family head</th><th>Phone</th><th>Anbiyam</th><th>Members</th></tr></thead><tbody id="familyRows"><tr><td colspan="5">Sign in to view records.</td></tr></tbody></table></div>
 </div>
 </div>
 </section>
@@ -103,540 +86,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let db=null, allFamilies=[], lang='en', memberIndex=0, editingFamilyId=null, originalMemberIds=[], currentUser=null, isAdmin=false;
-let syncingMarriage=false;
-
+let db=null, allFamilies=[], lang='en', memberIndex=0;
 function msg(el,text,error=false){el.textContent=text;el.className=error?'hint error':'hint'}
-function ageOf(d){if(!d)return null;const b=new Date(d+'T00:00:00'),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a}
-function groupOf(d,g){const a=ageOf(d);if(a>=13&&a<=18&&['Male','Female'].includes(g))return 'teen-'+g.toLowerCase();if(a>=19&&a<=27&&['Male','Female'].includes(g))return 'youth-'+g.toLowerCase();return ''}
-
-$('getLocationBtn').onclick=()=>{
-  if(!navigator.geolocation){$('gpsStatus').textContent='GPS unavailable';return}
-  $('gpsStatus').textContent='Getting location...';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    $('gpsLatitude').value=pos.coords.latitude;
-    $('gpsLongitude').value=pos.coords.longitude;
-    $('gpsStatus').textContent=pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
-  },err=>$('gpsStatus').textContent='Location error: '+err.message,{enableHighAccuracy:true,timeout:15000});
-};
-
-function setLanguage(v){
-  lang=v;document.documentElement.lang=v;
-  document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[v]);
-}
+function setLanguage(v){lang=v;document.documentElement.lang=v;document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[v]);}
 $('language').addEventListener('change',e=>setLanguage(e.target.value));
-
-function relationshipOptions(isHead,headGender){
-  if(isHead)return [['Head of Family','Head of Family / குடும்பத் தலைவர்']];
-  const spouseLabel=headGender==='Male'?'Wife / மனைவி':headGender==='Female'?'Husband / கணவர்':'Spouse / துணைவர்';
-  return [
-    ['Spouse',spouseLabel],['Son','Son / மகன்'],['Daughter','Daughter / மகள்'],
-    ['Father','Father / தந்தை'],['Mother','Mother / தாய்'],
-    ['Father-in-law','Father-in-law / மாமனார்'],['Mother-in-law','Mother-in-law / மாமியார்'],
-    ['Brother','Brother / சகோதரன்'],['Sister','Sister / சகோதரி'],['Grandfather','Grandfather / தாத்தா'],
-    ['Grandmother','Grandmother / பாட்டி'],['Grandson','Grandson / பேரன்'],
-    ['Granddaughter','Granddaughter / பேத்தி'],['Other','Other / மற்றவர்']
-  ];
-}
-
-function configureOccupationField(card, savedOccupation=''){
-  const type=card.querySelector('[name="occupation_type"]');
-  const detail=card.querySelector('[name="occupation_detail"]');
-  const hint=card.querySelector('.occupationHint');
-  if(!type||!detail)return;
-
-  // Read older records that stored occupation as plain text.
-  if(savedOccupation){
-    const prefixes=['Education:','Employed:','Self-employed:','Homemaker:','Unemployed:','Retired:','Other:'];
-    const prefix=prefixes.find(p=>savedOccupation.startsWith(p));
-    if(prefix){
-      type.value=prefix.slice(0,-1);
-      detail.value=savedOccupation.slice(prefix.length).trim();
-    }else{
-      type.value='Other';
-      detail.value=savedOccupation;
-    }
-  }
-
-  const update=()=>{
-    const studying=type.value==='Education';
-    detail.placeholder=studying
-      ?'Enter degree / course (e.g. B.A. English, B.Com, B.Sc. Nursing)'
-      :'Enter occupation or relevant details';
-    // Homemaker is a complete occupation choice; extra details are optional.
-    const needsDetail = !!type.value && type.value !== 'Homemaker';
-    detail.required = needsDetail;
-    if (needsDetail) {
-      detail.setAttribute('required', '');
-    } else {
-      detail.removeAttribute('required');
-      detail.required = false;
-      detail.setCustomValidity('');
-    }
-    hint.textContent=studying
-      ?'Enter the current course or degree name. Example: B.A. English, B.Com, B.Sc. Nursing, Diploma.'
-      :type.value==='Homemaker'
-        ?'Additional details are optional.'
-        :'Enter the occupation or additional details.';
-    detail.classList.toggle('hidden',!type.value);
-  };
-  type.addEventListener('change',update);
-  update();
-}
-
-function addMember(savedValues=null){
-  const i=memberIndex++;
-  const d=document.createElement('div');
-  d.className='member';
-  const isHead=i===0;
-  const headGender=$('#members .member:first-child [name="gender"]')?.value||'';
-  const opts=relationshipOptions(isHead,headGender);
-  d.innerHTML=`
-    <div class="row">
-      <b>${isHead?'Family Head / குடும்பத் தலைவர்':'Member '+(i+1)+' / உறுப்பினர் '+(i+1)}</b>
-      ${isHead?'':'<button type="button" class="danger remove">Remove / நீக்கு</button>'}
-    </div>
-    <div class="grid">
-      <div><label>Name / பெயர் *</label><input name="member_name" required></div>
-      <div><label>Relationship / உறவு முறை</label><select name="relationship">${opts.map(([v,l])=>`<option value="${v}" ${isHead&&v==='Head of Family'?'selected':''}>${l}</option>`).join('')}</select></div>
-      <div><label>Date of birth / பிறந்த தேதி</label><input name="dob" type="date"></div>
-      <div><label>Gender / பாலினம்</label><select name="gender"><option value="">Select</option><option value="Female">Female / பெண்</option><option value="Male">Male / ஆண்</option><option value="Other">Other</option></select></div>
-      <div>
-        <label>Occupation / Education / தொழில் அல்லது கல்வி</label>
-        <select name="occupation_type" class="occupationType">
-          <option value="">Select / தேர்ந்தெடுக்கவும்</option>
-          <option value="Education">Studying / கல்வி பயில்கிறார்</option>
-          <option value="Employed">Employed / வேலை செய்கிறார்</option>
-          <option value="Self-employed">Self-employed / சுயதொழில்</option>
-          <option value="Homemaker">Homemaker / குடும்பத் தலைவி அல்லது தலைவர்</option>
-          <option value="Unemployed">Unemployed / வேலை இல்லை</option>
-          <option value="Retired">Retired / ஓய்வு</option>
-          <option value="Other">Other / மற்றவை</option>
-        </select>
-        <input name="occupation_detail" class="occupationDetail" style="margin-top:7px" placeholder="Enter degree / course / occupation" aria-label="Degree, course or occupation details">
-        <p class="hint occupationHint">If studying, enter the course or degree name (e.g. B.A. English, B.Com, B.Sc. Nursing, Diploma).</p>
-      </div>
-      <div><label>Marital status / திருமண நிலை</label><select name="marital_status"><option value="">Select</option><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option></select></div>
-      <div><label>Member status / நிலை</label><select name="member_status"><option value="Living">Living</option><option value="Deceased">Deceased</option></select></div>
-    </div>
-    <h3>Sacramental details / திருவருட்சாதன விவரங்கள்</h3>
-    <div class="grid">
-      <div><label>Baptism date</label><input name="baptism_date" type="date"></div>
-      <div><label>Baptism place</label><input name="baptism_place" list="placeSuggestions"></div>
-      <div><label>Confirmation date</label><input name="confirmation_date" type="date"></div>
-      <div><label>Confirmation place</label><input name="confirmation_place" list="placeSuggestions"></div>
-      <div><label>Marriage date</label><input name="marriage_date" type="date"></div>
-      <div><label>Marriage place</label><input name="marriage_place" list="placeSuggestions"></div>
-    </div>
-    <p class="hint marriageHint"></p>
-  `;
-  if(!isHead)d.querySelector('.remove').onclick=()=>d.remove();
-
-  const nameInput=d.querySelector('[name="member_name"]');
-  const relationship=d.querySelector('[name="relationship"]');
-  const gender=d.querySelector('[name="gender"]');
-
-  if(isHead){
-    relationship.disabled=true;
-    nameInput.addEventListener('input',()=>{
-      $('familyForm').elements.head_name.value=nameInput.value;
-    });
-    gender.addEventListener('change',updateRelationshipLabels);
-  }
-
-  d.querySelectorAll('[name="marriage_date"],[name="marriage_place"]').forEach(input=>{
-    input.addEventListener('input',()=>syncSpouseMarriageDetails(d));
-    input.addEventListener('change',()=>syncSpouseMarriageDetails(d));
-  });
-
-  relationship.addEventListener('change',()=>{
-    if(relationship.value==='Spouse'){
-      copyHeadMarriageToSpouse(d);
-    }
-  });
-
-  $('members').appendChild(d);
-  configureOccupationField(d);
-
-  if(savedValues){
-    Object.entries(savedValues).forEach(([key,value])=>{
-      if(key==='occupation')return;
-      const input=d.querySelector(`[name="${key}"]`);
-      if(input)input.value=value??'';
-    });
-    configureOccupationField(d,savedValues.occupation||'');
-    if(isHead){
-      $('familyForm').elements.head_name.value=savedValues.member_name||'';
-    }
-  }
-
-  // If the family head's marriage details were entered before adding the spouse,
-  // copy them as soon as this member is identified as the spouse.
-  if(!isHead && relationship.value==='Spouse'){
-    copyHeadMarriageToSpouse(d);
-  }
-  return d;
-}
-
-function copyHeadMarriageToSpouse(spouseCard){
-  const headCard=$('#members .member:first-child');
-  if(!headCard || !spouseCard)return;
-  ['marriage_date','marriage_place'].forEach(field=>{
-    const source=headCard.querySelector(`[name="${field}"]`);
-    const target=spouseCard.querySelector(`[name="${field}"]`);
-    if(source&&target)target.value=source.value;
-  });
-  const hint=spouseCard.querySelector('.marriageHint');
-  if(hint)hint.textContent='Marriage date and place are copied from the family head.';
-}
-
-function updateRelationshipLabels(){
-  const headGender=$('#members .member:first-child [name="gender"]')?.value||'';
-  document.querySelectorAll('#members .member:not(:first-child) [name="relationship"]').forEach(select=>{
-    const current=select.value;
-    const opts=relationshipOptions(false,headGender);
-    select.innerHTML=opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-    select.value=current;
-  });
-}
-
-function syncSpouseMarriageDetails(changedMember){
-  if(syncingMarriage)return;
-  const headCard=$('#members .member:first-child');
-  if(changedMember!==headCard)return;
-  const spouse=[...document.querySelectorAll('#members .member')]
-    .find(card=>card!==headCard&&card.querySelector('[name="relationship"]')?.value==='Spouse');
-  if(!spouse)return;
-  syncingMarriage=true;
-  ['marriage_date','marriage_place'].forEach(field=>{
-    const source=headCard.querySelector(`[name="${field}"]`);
-    const target=spouse.querySelector(`[name="${field}"]`);
-    if(source&&target)target.value=source.value;
-  });
-  const hint=spouse.querySelector('.marriageHint');
-  if(hint)hint.textContent='Marriage date and place are shared with the spouse.';
-  syncingMarriage=false;
-}
-
-$('addMember').onclick=()=>addMember();
-addMember();
-
-$('familyForm').elements.head_name.addEventListener('input',()=>{
-  const first=$('#members .member:first-child [name="member_name"]');
-  if(first)first.value=$('familyForm').elements.head_name.value;
-});
-
-async function showApp(session){
-  $('setupNotice').classList.add('hidden');$('loginPanel').classList.add('hidden');
-  $('appPanel').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
-  currentUser=session.user;$('userLabel').textContent=session.user.email;
-  try{
-    const {data:profile,error}=await db.from('profiles').select('role').eq('id',session.user.id).single();
-    if(error)throw error;
-    isAdmin=profile?.role==='admin';
-    $('adminFilterWrap').classList.toggle('hidden',!isAdmin);
-    await loadData();
-  }catch(err){
-    isAdmin=false;$('adminFilterWrap').classList.add('hidden');
-    alert('User profile could not be checked. Ask the administrator to complete database setup. '+err.message);
-  }
-}
-
-async function loadData(){
-  if(!db)return;
-  try{
-    const {data:f,error}=await db.from('families').select('*').order('head_name');
-    if(error)throw error;
-    allFamilies=f||[];
-    const {count:mc,error:me}=await db.from('family_members').select('*',{count:'exact',head:true});
-    if(me)throw me;
-    let sacramentCount=0;
-    const {count:sc,error:se}=await db.from('sacramental_records').select('*',{count:'exact',head:true});
-    if(se){
-      console.warn('Could not count sacramental_records table:',se.message);
-    }else sacramentCount=sc??0;
-    $('familyCount').textContent=allFamilies.length;
-    $('memberCount').textContent=mc??0;
-    $('sacramentCount').textContent=sacramentCount;
-    $('anbiyamCount').textContent=new Set(allFamilies.map(x=>x.anbiyam).filter(Boolean)).size;
-    const {data:gm,error:ge}=await db.from('family_members').select('date_of_birth,gender');
-    if(ge)throw ge;
-    const groups=(gm||[]).map(m=>groupOf(m.date_of_birth,m.gender));
-    $('teenBoys').textContent=groups.filter(x=>x==='teen-male').length;
-    $('teenGirls').textContent=groups.filter(x=>x==='teen-female').length;
-    $('youthMen').textContent=groups.filter(x=>x==='youth-male').length;
-    $('youthWomen').textContent=groups.filter(x=>x==='youth-female').length;
-    renderFamilies(allFamilies);
-  }catch(e){
-    console.error(e);alert('Could not load parish records. Check database setup and permissions. '+e.message);
-  }
-}
-
-function renderFamilies(rows){
-  $('familyRows').innerHTML='';
-  if(!rows.length){$('familyRows').innerHTML='<tr><td colspan="6">No records found / பதிவுகள் இல்லை</td></tr>';return}
-  rows.forEach(f=>{
-    const tr=document.createElement('tr');
-    [f.family_code||'',f.head_name||'',f.phone||'',f.anbiyam||''].forEach(v=>{
-      const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
-    });
-    const count=document.createElement('td');count.textContent='—';tr.appendChild(count);
-    const action=document.createElement('td');
-    if(isAdmin||f.created_by===currentUser?.id){
-      const edit=document.createElement('button');edit.type='button';edit.textContent='Edit / திருத்து';edit.onclick=()=>editFamily(f.id);action.appendChild(edit);
-      const del=document.createElement('button');del.type='button';del.textContent='Delete / நீக்கு';del.style.marginLeft='6px';del.className='danger';
-      del.onclick=()=>deleteFamily(f.id, f.family_code||f.head_name||'this family');
-      action.appendChild(del);
-    }else action.textContent='View only / பார்வைக்கு மட்டும்';
-    tr.appendChild(action);$('familyRows').appendChild(tr);
-  });
-}
-
-async function deleteFamily(id,label){
-  if(!currentUser)return;
-  const family=allFamilies.find(f=>f.id===id);
-  if(!family || (!isAdmin && family.created_by!==currentUser.id)){
-    alert('You can delete only families that you registered.');
-    return;
-  }
-  if(!confirm(`Permanently delete ${label} and all its member records? This cannot be undone.`))return;
-  try{
-    const {error:memberError}=await db.from('family_members').delete().eq('family_id',id);
-    if(memberError)throw memberError;
-    const {error:familyError}=await db.from('families').delete().eq('id',id);
-    if(familyError)throw familyError;
-    alert('Family record deleted successfully.');
-    await loadData();
-  }catch(err){
-    console.error(err);
-    alert('Could not delete this family. Check the Supabase DELETE policies. '+err.message);
-  }
-}
-
-async function editFamily(id){
-  try{
-    const {data:f,error}=await db.from('families').select('*').eq('id',id).single();
-    if(error)throw error;
-    const {data:members,error:me}=await db.from('family_members').select('*').eq('family_id',id);
-    if(me)throw me;
-    editingFamilyId=id;
-    originalMemberIds=(members||[]).map(m=>m.id).filter(Boolean);
-    const form=$('familyForm');
-    ['head_name','phone','house_name','anbiyam','address','village','registered_on','gps_latitude','gps_longitude'].forEach(k=>{
-      if(form.elements[k])form.elements[k].value=f[k]??'';
-    });
-    $('gpsStatus').textContent=f.gps_latitude!=null&&f.gps_longitude!=null?`${f.gps_latitude}, ${f.gps_longitude}`:'Location not captured';
-    $('members').innerHTML='';memberIndex=0;
-    const sortedMembers=[...(members||[])].sort((a,b)=>{
-      const ah=a.relationship==='Head of Family'?0:1;
-      const bh=b.relationship==='Head of Family'?0:1;
-      return ah-bh;
-    });
-    sortedMembers.forEach(m=>{
-      const values={
-        member_name:m.full_name,relationship:m.relationship||'Other',dob:m.date_of_birth,
-        gender:m.gender,occupation:m.occupation,marital_status:m.marital_status,
-        member_status:m.member_status,baptism_date:m.baptism_date,baptism_place:m.baptism_place,
-        confirmation_date:m.confirmation_date,confirmation_place:m.confirmation_place,
-        marriage_date:m.marriage_date,marriage_place:m.marriage_place
-      };
-      const el=addMember(values);
-      if(m.id)el.dataset.memberId=m.id;
-    });
-    if(!sortedMembers.length)addMember();
-    updateRelationshipLabels();
-    form.querySelector('button[type="submit"]').textContent='Update family / குடும்ப விவரங்களைப் புதுப்பி';
-    $('cancelEditBtn').classList.remove('hidden');
-    msg($('formMessage'),'Editing family '+(f.family_code||f.head_name)+'. Make corrections and save.');
-    document.querySelector('[data-tab="register"]').click();
-    window.scrollTo({top:0,behavior:'smooth'});
-  }catch(err){alert('Could not open this family for editing: '+err.message)}
-}
-
-function cancelEdit(){
-  editingFamilyId=null;originalMemberIds=[];
-  const form=$('familyForm');form.reset();
-  $('members').innerHTML='';memberIndex=0;addMember();
-  form.querySelector('button[type="submit"]').textContent='Save family / குடும்பத்தைச் சேமி';
-  $('cancelEditBtn').classList.add('hidden');
-  $('gpsStatus').textContent='Location not captured';
-  msg($('formMessage'),'');
-}
-$('cancelEditBtn').onclick=cancelEdit;
-
-function applyFamilyFilters(){
-  const q=$('searchBox').value.toLowerCase();
-  const a=isAdmin?$('anbiyamFilter').value:'all';
-  renderFamilies(allFamilies.filter(f=>(a==='all'||f.anbiyam===a)&&[f.family_code,f.head_name,f.phone,f.anbiyam].some(v=>(v||'').toLowerCase().includes(q))));
-}
-$('searchBtn').onclick=applyFamilyFilters;
-$('anbiyamFilter').onchange=applyFamilyFilters;
-
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-  ['register','families','groups'].forEach(t=>$(`${t}Tab`).classList.toggle('hidden',btn.dataset.tab!==t));
-  if(btn.dataset.tab==='groups')loadGroups();
-}));
-
-async function loadGroups(){
-  const {data:members,error}=await db.from('family_members').select('full_name,date_of_birth,gender,family_id');
-  if(error){
-    ['teenMaleRows','teenFemaleRows','youthMaleRows','youthFemaleRows'].forEach(id=>$(id).innerHTML='<tr><td colspan="5">Could not load members: '+error.message+'</td></tr>');
-    return;
-  }
-  const {data:families,error:familyError}=await db.from('families').select('id,head_name,phone,anbiyam');
-  if(familyError){
-    ['teenMaleRows','teenFemaleRows','youthMaleRows','youthFemaleRows'].forEach(id=>$(id).innerHTML='<tr><td colspan="5">Could not load family details: '+familyError.message+'</td></tr>');
-    return;
-  }
-  const familyMap=new Map((families||[]).map(f=>[f.id,f]));
-  window.groupData=(members||[]).map(m=>{
-    const f=familyMap.get(m.family_id)||{};
-    return {...m,age:ageOf(m.date_of_birth),group:groupOf(m.date_of_birth,m.gender),familyHead:f.head_name||'',phone:f.phone||'',anbiyam:f.anbiyam||''};
-  }).filter(m=>m.group);
-  renderGroups();
-}
-
-function renderGroups(){
-  const groups=[['teen-male','teenMaleRows'],['teen-female','teenFemaleRows'],['youth-male','youthMaleRows'],['youth-female','youthFemaleRows']];
-  groups.forEach(([group,id])=>{
-    const body=$(id);const rows=(window.groupData||[]).filter(m=>m.group===group);body.innerHTML='';
-    if(!rows.length){body.innerHTML='<tr><td colspan="5">No members in this group / இந்தப் பிரிவில் பதிவுகள் இல்லை</td></tr>';return}
-    rows.sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||''));
-    rows.forEach(m=>{
-      const tr=document.createElement('tr');
-      [m.full_name||'',m.age??'',m.familyHead,m.phone,m.anbiyam].forEach(value=>{
-        const td=document.createElement('td');td.textContent=String(value??'');tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-  });
-}
-
+function addMember(){const i=memberIndex++;const d=document.createElement('div');d.className='member';d.innerHTML=`<div class="row"><b>Member ${i+1} / உறுப்பினர் ${i+1}</b><button type="button" class="danger remove">Remove / நீக்கு</button></div><div class="grid"><div><label>Name / பெயர் *</label><input name="member_name" required></div><div><label>Relationship / உறவு முறை</label><input name="relationship" placeholder="Spouse, son, daughter..."></div><div><label>Date of birth / பிறந்த தேதி</label><input name="dob" type="date"></div><div><label>Gender / பாலினம்</label><select name="gender"><option value="">Select / தேர்வு</option><option>Female</option><option>Male</option><option>Other</option></select></div><div><label>Occupation / தொழில்</label><input name="occupation"></div><div><label>Marital status / திருமண நிலை</label><select name="marital_status"><option value="">Select / தேர்வு</option><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option></select></div><div><label>Member status / நிலை</label><select name="member_status"><option value="Living">Living / உயிருடன்</option><option value="Deceased">Deceased / காலமானவர்</option></select></div></div>`;d.querySelector('.remove').onclick=()=>d.remove();$('members').appendChild(d)}
+$('addMember').onclick=addMember;addMember();
+function showApp(session){$('setupNotice').classList.add('hidden');$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('userLabel').textContent=session.user.email;loadData()}
+async function loadData(){if(!db)return;try{const {data:f,error}=await db.from('families').select('id,family_code,head_name,phone,anbiyam,address,created_at').order('head_name');if(error)throw error;allFamilies=f||[];const {count:mc,error:me}=await db.from('family_members').select('*',{count:'exact',head:true});if(me)throw me;const {count:sc,error:se}=await db.from('sacramental_records').select('*',{count:'exact',head:true});if(se)throw se;$('familyCount').textContent=allFamilies.length;$('memberCount').textContent=mc??0;$('sacramentCount').textContent=sc??0;$('anbiyamCount').textContent=new Set(allFamilies.map(x=>x.anbiyam).filter(Boolean)).size;renderFamilies(allFamilies)}catch(e){console.error(e);alert('Could not load parish records. Check database setup and permissions. '+e.message)}}
+function renderFamilies(rows){$('familyRows').innerHTML='';if(!rows.length){$('familyRows').innerHTML='<tr><td colspan="5">No records found / பதிவுகள் இல்லை</td></tr>';return}rows.forEach(f=>{const tr=document.createElement('tr');[f.family_code||'',f.head_name||'',f.phone||'',f.anbiyam||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');td.textContent='View';tr.appendChild(td);$('familyRows').appendChild(tr)})}
+$('searchBtn').onclick=()=>{const q=$('searchBox').value.toLowerCase();renderFamilies(allFamilies.filter(f=>[f.family_code,f.head_name,f.phone,f.anbiyam].some(v=>(v||'').toLowerCase().includes(q))))};
 $('refreshBtn').onclick=loadData;
-$('csvBtn').onclick=()=>{
-  const rows=[['Family ID','Family head','Phone','Anbiyam','Address'],...allFamilies.map(f=>[f.family_code,f.head_name,f.phone,f.anbiyam,f.address])];
-  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='sacred-heart-families.csv';a.click();URL.revokeObjectURL(a.href);
-};
-
-$('familyForm').addEventListener('submit', e => {
-  document.querySelectorAll('#members .member').forEach(card => {
-    const type = card.querySelector('[name="occupation_type"]')?.value;
-    const detail = card.querySelector('[name="occupation_detail"]');
-    if (!detail) return;
-    if (type === 'Homemaker' || !type) {
-      detail.required = false;
-      detail.removeAttribute('required');
-      detail.setCustomValidity('');
-    } else {
-      detail.required = true;
-      detail.setAttribute('required', '');
-    }
-  });
-}, true);
-
-$('familyForm').onsubmit=async e=>{
-  e.preventDefault();if(!db)return;
-  const htmlForm=e.target;const formData=new FormData(htmlForm);
-  const payload={
-    head_name:formData.get('head_name'),phone:formData.get('phone'),
-    house_name:formData.get('house_name'),anbiyam:formData.get('anbiyam'),
-    address:formData.get('address'),village:formData.get('village'),
-    registered_on:formData.get('registered_on')||null,
-    gps_latitude:formData.get('gps_latitude')?Number(formData.get('gps_latitude')):null,
-    gps_longitude:formData.get('gps_longitude')?Number(formData.get('gps_longitude')):null
-  };
-  try{
-    let familyId=editingFamilyId,f=null;
-    if(editingFamilyId){
-      const {data,error}=await db.from('families').update(payload).eq('id',editingFamilyId).select().single();
-      if(error)throw error;f=data;
-    }else{
-      payload.created_by=currentUser.id;
-      const {data,error}=await db.from('families').insert(payload).select().single();
-      if(error)throw error;f=data;familyId=f.id;
-    }
-
-    const memberCards=[...document.querySelectorAll('#members .member')];
-    const members=memberCards.map(el=>{
-      const x={};
-      el.querySelectorAll('input,select').forEach(input=>x[input.name]=input.value);
-      return {
-        id:el.dataset.memberId||null,family_id:familyId,
-        full_name:x.member_name,relationship:x.relationship||'Other',
-        date_of_birth:x.dob||null,gender:x.gender||null,
-        occupation:x.occupation_type?(x.occupation_type+': '+(x.occupation_detail||'').trim()):'',
-        marital_status:x.marital_status||'',member_status:x.member_status||'Living',
-        baptism_date:x.baptism_date||null,baptism_place:x.baptism_place||'',
-        confirmation_date:x.confirmation_date||null,confirmation_place:x.confirmation_place||'',
-        marriage_date:x.marriage_date||null,marriage_place:x.marriage_place||''
-      };
-    }).filter(m=>m.full_name);
-
-    for(const m of members){
-      const memberId=m.id;delete m.id;
-      if(memberId){
-        const {error}=await db.from('family_members').update(m).eq('id',memberId);
-        if(error)throw error;
-      }else{
-        const {error}=await db.from('family_members').insert(m);
-        if(error)throw error;
-      }
-    }
-
-    if(editingFamilyId){
-      const keep=new Set(memberCards.map(el=>el.dataset.memberId).filter(Boolean));
-      const removed=originalMemberIds.filter(id=>!keep.has(id));
-      if(removed.length&&confirm(`You removed ${removed.length} saved member(s). Delete these member records permanently?`)){
-        const {error}=await db.from('family_members').delete().in('id',removed);
-        if(error)throw error;
-      }
-    }
-
-    const wasEditing=!!editingFamilyId;
-    editingFamilyId=null;originalMemberIds=[];
-    htmlForm.reset();$('members').innerHTML='';memberIndex=0;addMember();
-    htmlForm.querySelector('button[type="submit"]').textContent='Save family / குடும்பத்தைச் சேமி';
-    $('cancelEditBtn').classList.add('hidden');
-    $('gpsStatus').textContent='Location not captured';
-    msg($('formMessage'),(wasEditing?'Family updated successfully. ':'Family saved successfully. ')+'Family ID: '+(f.family_code||familyId));
-    await loadData();
-    document.querySelector('[data-tab="families"]').click();
-  }catch(err){
-    console.error(err);msg($('formMessage'),'Save failed: '+err.message,true);
-  }
-};
-
-$('loginBtn').onclick=async()=>{
-  if(!db){msg($('loginMessage'),'Database is not configured.',true);return}
-  msg($('loginMessage'),'Signing in...');
-  const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});
-  if(error)msg($('loginMessage'),error.message,true);else showApp(data.session);
-};
-
-$('logoutBtn').onclick=async()=>{
-  await db.auth.signOut();
-  $('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');
-  $('logoutBtn').classList.add('hidden');$('userLabel').textContent='';
-};
-
-if(window.PARISH_CONFIG?.supabaseUrl&&!window.PARISH_CONFIG.supabaseUrl.startsWith('PASTE_')&&window.PARISH_CONFIG?.supabaseAnonKey&&!window.PARISH_CONFIG.supabaseAnonKey.startsWith('PASTE_')){
-  db=window.supabase.createClient(PARISH_CONFIG.supabaseUrl,PARISH_CONFIG.supabaseAnonKey);
-  $('connection').textContent='Database configured';$('setupNotice').classList.add('hidden');$('loginPanel').classList.remove('hidden');
-  db.auth.getSession().then(({data})=>{if(data.session)showApp(data.session)});
-  db.auth.onAuthStateChange((_event,session)=>{
-    if(session)showApp(session);
-    else{
-      $('appPanel').classList.add('hidden');
-      $('loginPanel').classList.remove('hidden');
-      $('logoutBtn').classList.add('hidden');
-      $('userLabel').textContent='';
-    }
-  });
-}else{
-  $('connection').textContent='Setup required';
-}
+$('csvBtn').onclick=()=>{const rows=[['Family ID','Family head','Phone','Anbiyam','Address'],...allFamilies.map(f=>[f.family_code,f.head_name,f.phone,f.anbiyam,f.address])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='sacred-heart-families.csv';a.click();URL.revokeObjectURL(a.href)};
+$('familyForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const form=new FormData(e.target);const payload={head_name:form.get('head_name'),phone:form.get('phone'),house_name:form.get('house_name'),anbiyam:form.get('anbiyam'),address:form.get('address'),village:form.get('village'),registered_on:form.get('registered_on')||null};try{const {data:f,error}=await db.from('families').insert(payload).select().single();if(error)throw error;const members=[...document.querySelectorAll('#members .member')].map(el=>{const x=new FormData();el.querySelectorAll('input,select').forEach(i=>x.append(i.name,i.value));return {family_id:f.id,full_name:x.get('member_name'),relationship:x.get('relationship'),date_of_birth:x.get('dob')||null,gender:x.get('gender')||null,occupation:x.get('occupation'),marital_status:x.get('marital_status'),member_status:x.get('member_status')}}).filter(m=>m.full_name);if(members.length){const {error:me}=await db.from('family_members').insert(members);if(me)throw me}msg($('formMessage'),'Family saved successfully. Family ID: '+f.family_code);e.target.reset();$('members').innerHTML='';memberIndex=0;addMember();await loadData()}catch(err){console.error(err);msg($('formMessage'),'Save failed: '+err.message,true)}};
+$('loginBtn').onclick=async()=>{msg($('loginMessage'),'Signing in...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)msg($('loginMessage'),error.message,true);else showApp(data.session)};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent=''};
+if(window.PARISH_CONFIG?.supabaseUrl&&!window.PARISH_CONFIG.supabaseUrl.startsWith('PASTE_')&&window.PARISH_CONFIG?.supabaseAnonKey&&!window.PARISH_CONFIG.supabaseAnonKey.startsWith('PASTE_')){db=window.supabase.createClient(PARISH_CONFIG.supabaseUrl,PARISH_CONFIG.supabaseAnonKey);$('connection').textContent='Database configured';$('setupNotice').classList.add('hidden');$('loginPanel').classList.remove('hidden');db.auth.getSession().then(({data})=>{if(data.session)showApp(data.session)});db.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session)})}else{$('connection').textContent='Setup required'}
 </script>
-</body>
-</html>
+</body></html>
