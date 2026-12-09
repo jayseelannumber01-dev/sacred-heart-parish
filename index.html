@@ -8,7 +8,7 @@
 <style>
 :root{--green:#173e35;--green2:#245849;--gold:#c7a96b;--paper:#f5f4ef;--ink:#1e2925;--muted:#69756f;--line:#e2e6e1;--white:#fff;--red:#a33d35}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--green);color:white;padding:22px 18px 18px;text-align:center}
+header{background:var(--green);color:white;padding:0;text-align:center;overflow:hidden}
 .brand{width:58px;height:58px;border:1px solid #d8c99f;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:#e8d8ad;font-size:28px}
 header h1{font-size:19px;letter-spacing:1.3px;margin:0}header p{margin:5px 0 0;color:#e7e1d2;font-size:13px}
 .top{max-width:1100px;margin:auto;padding:14px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -32,9 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="church-banner">
-  <img src="sacred-heart-header.jpg" alt="Sacred Heart Church, Madhagondapalli">
-</header>
+<header><img src="sacred-heart-header.jpg" alt="Sacred Heart Church, Madhagondapalli" style="display:block;width:100%;max-height:190px;object-fit:cover"></header>
 <div class="top">
   <div class="row" style="flex:0 1 auto"><select id="language" aria-label="Language" style="width:auto"><option value="en">English</option><option value="ta">தமிழ்</option></select><span id="connection" class="hint">Not connected</span></div>
   <div class="row" style="flex:0 1 auto"><span id="userLabel" class="hint"></span><button id="logoutBtn" class="secondary hidden">Sign out / வெளியேறு</button></div>
@@ -104,7 +102,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let db=null, allFamilies=[], lang='en', memberIndex=0, editingFamilyId=null, originalMemberIds=[], currentUser=null, isAdmin=false;
+let db=null, allFamilies=[], allMemberCounts={}, lang='en', memberIndex=0, editingFamilyId=null, originalMemberIds=[], currentUser=null, isAdmin=false;
 let syncingMarriage=false;
 
 function msg(el,text,error=false){el.textContent=text;el.className=error?'hint error':'hint'}
@@ -349,8 +347,11 @@ async function loadData(){
     const {data:f,error}=await db.from('families').select('*').order('head_name');
     if(error)throw error;
     allFamilies=f||[];
-    const {count:mc,error:me}=await db.from('family_members').select('*',{count:'exact',head:true});
+    const {data:memberRows,error:me}=await db.from('family_members').select('id,family_id');
     if(me)throw me;
+    allMemberCounts={};
+    (memberRows||[]).forEach(m=>{allMemberCounts[m.family_id]=(allMemberCounts[m.family_id]||0)+1;});
+    const mc=(memberRows||[]).length;
     let sacramentCount=0;
     const {count:sc,error:se}=await db.from('sacramental_records').select('*',{count:'exact',head:true});
     if(se){
@@ -381,23 +382,23 @@ function renderFamilies(rows){
     [f.family_code||'',f.head_name||'',f.phone||'',f.anbiyam||''].forEach(v=>{
       const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
     });
-    const count=document.createElement('td');count.textContent='—';tr.appendChild(count);
+    const count=document.createElement('td');count.textContent=String(allMemberCounts[f.id]??0);tr.appendChild(count);
     const action=document.createElement('td');
     if(isAdmin||f.created_by===currentUser?.id){
       const edit=document.createElement('button');edit.type='button';edit.textContent='Edit / திருத்து';edit.onclick=()=>editFamily(f.id);action.appendChild(edit);
-      const del=document.createElement('button');del.type='button';del.textContent='Delete / நீக்கு';del.style.marginLeft='6px';del.className='danger';
-      del.onclick=()=>deleteFamily(f.id, f.family_code||f.head_name||'this family');
-      action.appendChild(del);
+      const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete / நீக்கு';del.onclick=()=>deleteFamily(f.id,f.head_name||'this family');action.appendChild(del);
     }else action.textContent='View only / பார்வைக்கு மட்டும்';
     tr.appendChild(action);$('familyRows').appendChild(tr);
   });
 }
 
+
 async function deleteFamily(id,label){
-  if(!currentUser)return;
-  const family=allFamilies.find(f=>f.id===id);
-  if(!family || (!isAdmin && family.created_by!==currentUser.id)){
-    alert('You can delete only families that you registered.');
+  if(!currentUser){alert('Please sign in again.');return;}
+  const family=allFamilies.find(x=>x.id===id);
+  if(!family){alert('Family record not found. Refresh and try again.');return;}
+  if(!isAdmin && family.created_by!==currentUser.id){
+    alert('You can delete only the family entries you created.');
     return;
   }
   if(!confirm(`Permanently delete ${label} and all its member records? This cannot be undone.`))return;
@@ -406,11 +407,10 @@ async function deleteFamily(id,label){
     if(memberError)throw memberError;
     const {error:familyError}=await db.from('families').delete().eq('id',id);
     if(familyError)throw familyError;
-    alert('Family record deleted successfully.');
+    alert('Family record deleted.');
     await loadData();
   }catch(err){
-    console.error(err);
-    alert('Could not delete this family. Check the Supabase DELETE policies. '+err.message);
+    alert('Delete failed: '+err.message+'. Check the Supabase DELETE policies.');
   }
 }
 
