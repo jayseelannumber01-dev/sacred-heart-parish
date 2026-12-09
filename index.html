@@ -1,4 +1,4 @@
-p<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -48,24 +48,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section id="loginPanel" class="panel hidden">
 <h2 data-en="Volunteer / Administrator Login" data-ta="தன்னார்வலர் / நிர்வாகி உள்நுழைவு">Volunteer / Administrator Login</h2>
 <div class="grid"><div class="field"><label>Email / மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password / கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password"></div></div>
-<div class="actions"><button id="loginBtn">Sign in / உள்நுழை</button><button id="forgotPasswordBtn" type="button" class="secondary">Forgot password? / கடவுச்சொல் மறந்துவிட்டதா?</button></div><p id="loginMessage" class="hint"></p>
-<div id="forgotPasswordPanel" class="notice hidden">
-  <h3 style="margin-top:0">Reset your password</h3>
-  <p class="hint">Enter your registered email address. We will send you a secure password-reset link.</p>
-  <label for="recoveryEmail">Email address</label><input id="recoveryEmail" type="email" autocomplete="email">
-  <div class="actions"><button id="sendRecoveryBtn" type="button">Send reset link</button><button id="cancelRecoveryBtn" type="button" class="secondary">Cancel</button></div>
-  <p id="recoveryMessage" class="hint"></p>
-</div>
+<div class="actions"><button id="loginBtn">Sign in / உள்நுழை</button></div>
+<p><button type="button" id="forgotPasswordBtn" class="secondary">Forgot password? / கடவுச்சொல் மறந்துவிட்டதா?</button></p>
+<p id="loginMessage" class="hint"></p>
 </section>
-<section id="passwordResetPanel" class="panel hidden">
-  <h2>Set a new password / புதிய கடவுச்சொல்லை அமைக்கவும்</h2>
-  <p class="hint">Choose a new password for the parish administrator account.</p>
-  <div class="grid">
-    <div><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div>
-    <div><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div>
-  </div>
-  <div class="actions"><button id="saveNewPasswordBtn" type="button">Save new password</button></div>
-  <p id="passwordResetMessage" class="hint"></p>
+<section id="forgotPasswordPanel" class="panel hidden">
+<h2>Reset password / கடவுச்சொல்லை மீட்டமை</h2>
+<p class="hint">Enter your admin or volunteer email. We will send a password recovery link.</p>
+<div class="field"><label>Email / மின்னஞ்சல்</label><input id="recoveryEmail" type="email" autocomplete="email"></div>
+<div class="actions"><button type="button" id="sendRecoveryBtn">Send recovery email</button><button type="button" id="backToLoginBtn" class="secondary">Back to login</button></div>
+<p id="recoveryMessage" class="hint"></p>
+</section>
+<section id="setPasswordPanel" class="panel hidden">
+<h2>Set new password / புதிய கடவுச்சொல்</h2>
+<div class="field"><label>New password / புதிய கடவுச்சொல்</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div>
+<div class="field"><label>Confirm new password / கடவுச்சொல்லை உறுதிப்படுத்தவும்</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div>
+<div class="actions"><button type="button" id="saveNewPasswordBtn">Save new password</button></div>
+<p id="newPasswordMessage" class="hint"></p>
 </section>
 <section id="appPanel" class="hidden">
 <div class="panel">
@@ -626,47 +625,51 @@ $('familyForm').onsubmit=async e=>{
   }
 };
 
+let passwordRecoveryMode = /(?:^|&)type=recovery(?:&|$)/.test((location.hash||'').replace(/^#/,''));
+function showOnlyAuthPanel(panelId){
+  ['loginPanel','forgotPasswordPanel','setPasswordPanel','appPanel'].forEach(id=>$(id).classList.add('hidden'));
+  $(panelId).classList.remove('hidden');
+  $('logoutBtn').classList.add('hidden');
+}
 $('loginBtn').onclick=async()=>{
   if(!db){msg($('loginMessage'),'Database is not configured.',true);return}
   msg($('loginMessage'),'Signing in...');
   const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});
   if(error)msg($('loginMessage'),error.message,true);else showApp(data.session);
 };
-
 $('forgotPasswordBtn').onclick=()=>{
-  $('forgotPasswordPanel').classList.remove('hidden');
-  $('recoveryEmail').value=$('email').value.trim();
+  $('recoveryEmail').value=$('email').value||'';
   msg($('recoveryMessage'),'');
+  showOnlyAuthPanel('forgotPasswordPanel');
 };
-$('cancelRecoveryBtn').onclick=()=>$('forgotPasswordPanel').classList.add('hidden');
+$('backToLoginBtn').onclick=()=>showOnlyAuthPanel('loginPanel');
 $('sendRecoveryBtn').onclick=async()=>{
-  const email=$('recoveryEmail').value.trim();
-  if(!email){msg($('recoveryMessage'),'Please enter your registered email address.',true);return}
   if(!db){msg($('recoveryMessage'),'Database is not configured.',true);return}
-  msg($('recoveryMessage'),'Sending password-reset email...');
-  const redirectTo=window.location.origin+window.location.pathname;
+  const email=$('recoveryEmail').value.trim();
+  if(!email){msg($('recoveryMessage'),'Please enter your email address.',true);return}
+  msg($('recoveryMessage'),'Sending recovery email...');
+  const redirectTo=location.origin+location.pathname;
   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
   if(error)msg($('recoveryMessage'),error.message,true);
-  else msg($('recoveryMessage'),'Reset email sent. Open the newest email and tap its reset link.');
+  else msg($('recoveryMessage'),'Recovery email requested. Check your Inbox and Spam folder.');
 };
 $('saveNewPasswordBtn').onclick=async()=>{
   const password=$('newPassword').value;
-  const confirmPassword=$('confirmNewPassword').value;
-  if(password.length<8){msg($('passwordResetMessage'),'Use at least 8 characters for the new password.',true);return}
-  if(password!==confirmPassword){msg($('passwordResetMessage'),'The two passwords do not match.',true);return}
-  msg($('passwordResetMessage'),'Updating password...');
+  const confirm=$('confirmNewPassword').value;
+  if(password.length<8){msg($('newPasswordMessage'),'Use at least 8 characters.',true);return}
+  if(password!==confirm){msg($('newPasswordMessage'),'The passwords do not match.',true);return}
+  msg($('newPasswordMessage'),'Saving your new password...');
   const {error}=await db.auth.updateUser({password});
-  if(error){msg($('passwordResetMessage'),error.message,true);return}
+  if(error){msg($('newPasswordMessage'),error.message,true);return}
+  msg($('newPasswordMessage'),'Password updated successfully. Please sign in with your new password.');
   await db.auth.signOut();
-  $('passwordResetPanel').classList.add('hidden');
-  $('loginPanel').classList.remove('hidden');
-  $('appPanel').classList.add('hidden');
-  $('email').value='shcmadhagondapalli@gmail.com';
+  passwordRecoveryMode=false;
   $('password').value='';
-  msg($('loginMessage'),'Password changed successfully. Please sign in with your new password.');
-  history.replaceState(null,document.title,window.location.pathname);
+  $('newPassword').value='';
+  $('confirmNewPassword').value='';
+  showOnlyAuthPanel('loginPanel');
+  msg($('loginMessage'),'Password updated. You can now sign in.');
 };
-
 $('logoutBtn').onclick=async()=>{
   await db.auth.signOut();
   $('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');
@@ -676,34 +679,22 @@ $('logoutBtn').onclick=async()=>{
 if(window.PARISH_CONFIG?.supabaseUrl&&!window.PARISH_CONFIG.supabaseUrl.startsWith('PASTE_')&&window.PARISH_CONFIG?.supabaseAnonKey&&!window.PARISH_CONFIG.supabaseAnonKey.startsWith('PASTE_')){
   db=window.supabase.createClient(PARISH_CONFIG.supabaseUrl,PARISH_CONFIG.supabaseAnonKey);
   $('connection').textContent='Database configured';$('setupNotice').classList.add('hidden');$('loginPanel').classList.remove('hidden');
-  const isRecoveryLink=()=>window.location.hash.includes('type=recovery');
-  if(isRecoveryLink()){
-    $('setupNotice').classList.add('hidden');
-    $('loginPanel').classList.add('hidden');
-    $('appPanel').classList.add('hidden');
-    $('passwordResetPanel').classList.remove('hidden');
-  }
   db.auth.getSession().then(({data})=>{
-    if(isRecoveryLink()){
-      $('loginPanel').classList.add('hidden');
-      $('appPanel').classList.add('hidden');
-      $('passwordResetPanel').classList.remove('hidden');
-    }else if(data.session)showApp(data.session);
+    if(passwordRecoveryMode && data.session) showOnlyAuthPanel('setPasswordPanel');
+    else if(data.session) showApp(data.session);
   });
   db.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY'){
-      $('setupNotice').classList.add('hidden');
-      $('loginPanel').classList.add('hidden');
-      $('appPanel').classList.add('hidden');
-      $('logoutBtn').classList.add('hidden');
-      $('passwordResetPanel').classList.remove('hidden');
+      passwordRecoveryMode=true;
+      showOnlyAuthPanel('setPasswordPanel');
       return;
     }
-    if(session){
-      if(!isRecoveryLink())showApp(session);
-    }else{
+    if(session && !passwordRecoveryMode) showApp(session);
+    else if(!session){
       $('appPanel').classList.add('hidden');
       $('loginPanel').classList.remove('hidden');
+      $('forgotPasswordPanel').classList.add('hidden');
+      $('setPasswordPanel').classList.add('hidden');
       $('logoutBtn').classList.add('hidden');
       $('userLabel').textContent='';
     }
