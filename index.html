@@ -138,6 +138,40 @@ function relationshipOptions(isHead,headGender){
   ];
 }
 
+function configureOccupationField(card, savedOccupation=''){
+  const type=card.querySelector('[name="occupation_type"]');
+  const detail=card.querySelector('[name="occupation_detail"]');
+  const hint=card.querySelector('.occupationHint');
+  if(!type||!detail)return;
+
+  // Read older records that stored occupation as plain text.
+  if(savedOccupation){
+    const prefixes=['Education:','Employed:','Self-employed:','Homemaker:','Unemployed:','Retired:','Other:'];
+    const prefix=prefixes.find(p=>savedOccupation.startsWith(p));
+    if(prefix){
+      type.value=prefix.slice(0,-1);
+      detail.value=savedOccupation.slice(prefix.length).trim();
+    }else{
+      type.value='Other';
+      detail.value=savedOccupation;
+    }
+  }
+
+  const update=()=>{
+    const studying=type.value==='Education';
+    detail.placeholder=studying
+      ?'Enter degree / course (e.g. B.A. English, B.Com, B.Sc. Nursing)'
+      :'Enter occupation or relevant details';
+    detail.required=!!type.value;
+    hint.textContent=studying
+      ?'Enter the current course or degree name. Example: B.A. English, B.Com, B.Sc. Nursing, Diploma.'
+      :'Enter the occupation or additional details.';
+    detail.classList.toggle('hidden',!type.value);
+  };
+  type.addEventListener('change',update);
+  update();
+}
+
 function addMember(savedValues=null){
   const i=memberIndex++;
   const d=document.createElement('div');
@@ -155,7 +189,21 @@ function addMember(savedValues=null){
       <div><label>Relationship / உறவு முறை</label><select name="relationship">${opts.map(([v,l])=>`<option value="${v}" ${isHead&&v==='Head of Family'?'selected':''}>${l}</option>`).join('')}</select></div>
       <div><label>Date of birth / பிறந்த தேதி</label><input name="dob" type="date"></div>
       <div><label>Gender / பாலினம்</label><select name="gender"><option value="">Select</option><option value="Female">Female / பெண்</option><option value="Male">Male / ஆண்</option><option value="Other">Other</option></select></div>
-      <div><label>Occupation / தொழில்</label><input name="occupation"></div>
+      <div>
+        <label>Occupation / Education / தொழில் அல்லது கல்வி</label>
+        <select name="occupation_type" class="occupationType">
+          <option value="">Select / தேர்ந்தெடுக்கவும்</option>
+          <option value="Education">Studying / கல்வி பயில்கிறார்</option>
+          <option value="Employed">Employed / வேலை செய்கிறார்</option>
+          <option value="Self-employed">Self-employed / சுயதொழில்</option>
+          <option value="Homemaker">Homemaker / குடும்பத் தலைவி அல்லது தலைவர்</option>
+          <option value="Unemployed">Unemployed / வேலை இல்லை</option>
+          <option value="Retired">Retired / ஓய்வு</option>
+          <option value="Other">Other / மற்றவை</option>
+        </select>
+        <input name="occupation_detail" class="occupationDetail" style="margin-top:7px" placeholder="Enter degree / course / occupation" aria-label="Degree, course or occupation details">
+        <p class="hint occupationHint">If studying, enter the course or degree name (e.g. B.A. English, B.Com, B.Sc. Nursing, Diploma).</p>
+      </div>
       <div><label>Marital status / திருமண நிலை</label><select name="marital_status"><option value="">Select</option><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option></select></div>
       <div><label>Member status / நிலை</label><select name="member_status"><option value="Living">Living</option><option value="Deceased">Deceased</option></select></div>
     </div>
@@ -189,18 +237,45 @@ function addMember(savedValues=null){
     input.addEventListener('change',()=>syncSpouseMarriageDetails(d));
   });
 
+  relationship.addEventListener('change',()=>{
+    if(relationship.value==='Spouse'){
+      copyHeadMarriageToSpouse(d);
+    }
+  });
+
   $('members').appendChild(d);
+  configureOccupationField(d);
 
   if(savedValues){
     Object.entries(savedValues).forEach(([key,value])=>{
+      if(key==='occupation')return;
       const input=d.querySelector(`[name="${key}"]`);
       if(input)input.value=value??'';
     });
+    configureOccupationField(d,savedValues.occupation||'');
     if(isHead){
       $('familyForm').elements.head_name.value=savedValues.member_name||'';
     }
   }
+
+  // If the family head's marriage details were entered before adding the spouse,
+  // copy them as soon as this member is identified as the spouse.
+  if(!isHead && relationship.value==='Spouse'){
+    copyHeadMarriageToSpouse(d);
+  }
   return d;
+}
+
+function copyHeadMarriageToSpouse(spouseCard){
+  const headCard=$('#members .member:first-child');
+  if(!headCard || !spouseCard)return;
+  ['marriage_date','marriage_place'].forEach(field=>{
+    const source=headCard.querySelector(`[name="${field}"]`);
+    const target=spouseCard.querySelector(`[name="${field}"]`);
+    if(source&&target)target.value=source.value;
+  });
+  const hint=spouseCard.querySelector('.marriageHint');
+  if(hint)hint.textContent='Marriage date and place are copied from the family head.';
 }
 
 function updateRelationshipLabels(){
@@ -215,17 +290,19 @@ function updateRelationshipLabels(){
 
 function syncSpouseMarriageDetails(changedMember){
   if(syncingMarriage)return;
-  const cards=[...document.querySelectorAll('#members .member')];
-  const spouse=cards.find(card=>card!==changedMember&&card.querySelector('[name="relationship"]')?.value==='Spouse');
+  const headCard=$('#members .member:first-child');
+  if(changedMember!==headCard)return;
+  const spouse=[...document.querySelectorAll('#members .member')]
+    .find(card=>card!==headCard&&card.querySelector('[name="relationship"]')?.value==='Spouse');
   if(!spouse)return;
   syncingMarriage=true;
   ['marriage_date','marriage_place'].forEach(field=>{
-    const source=changedMember.querySelector(`[name="${field}"]`);
+    const source=headCard.querySelector(`[name="${field}"]`);
     const target=spouse.querySelector(`[name="${field}"]`);
     if(source&&target)target.value=source.value;
   });
   const hint=spouse.querySelector('.marriageHint');
-  if(hint)hint.textContent='Marriage details are shared with the spouse.';
+  if(hint)hint.textContent='Marriage date and place are shared with the spouse.';
   syncingMarriage=false;
 }
 
@@ -436,7 +513,8 @@ $('familyForm').onsubmit=async e=>{
       return {
         id:el.dataset.memberId||null,family_id:familyId,
         full_name:x.member_name,relationship:x.relationship||'Other',
-        date_of_birth:x.dob||null,gender:x.gender||null,occupation:x.occupation||'',
+        date_of_birth:x.dob||null,gender:x.gender||null,
+        occupation:x.occupation_type?(x.occupation_type+': '+(x.occupation_detail||'').trim()):'',
         marital_status:x.marital_status||'',member_status:x.member_status||'Living',
         baptism_date:x.baptism_date||null,baptism_place:x.baptism_place||'',
         confirmation_date:x.confirmation_date||null,confirmation_place:x.confirmation_place||'',
