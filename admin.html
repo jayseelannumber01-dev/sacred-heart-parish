@@ -17,28 +17,14 @@ h1{font-size:20px;margin:0;color:var(--g)}h2{font-size:18px;margin:0 0 12px;colo
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#eef3ee;border-radius:12px;padding:13px}.stat b{display:block;font-size:25px;color:var(--g)}.stat span{font-size:12px;color:var(--muted)}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #d7ded8}input,select{background:#fff;width:100%;min-width:0}button{background:var(--g2);color:#fff;border:0;font-weight:650;cursor:pointer}button.secondary{background:#e8eee9;color:var(--g)}button.danger{background:#fae9e7;color:var(--red)}button:disabled{opacity:.55}
 .tools{display:grid;grid-template-columns:1.5fr 1fr auto;gap:9px;margin:12px 0}.family{border:1px solid var(--line);border-radius:13px;background:#fff;padding:14px;margin:10px 0}
-
-.category-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.category-button{width:100%;text-align:left;justify-content:flex-start}
-.category-button.active{background:var(--g);color:#fff}
-.group-panel{display:none}
-.group-panel.active{display:block}
-.group-grid{display:grid;grid-template-columns:1fr;gap:12px}
-.group-panel{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
-.group-panel h3{color:var(--g);margin:0 0 8px;font-size:15px}
-.group-table-wrap{overflow-x:auto}
-.group-table{width:100%;border-collapse:collapse;font-size:13px;min-width:440px}
-.group-table th,.group-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.group-table th{color:var(--muted);font-weight:650}
-.group-empty{color:var(--muted);font-size:13px;padding:10px 2px}
-
 .family-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.family-name{font-weight:750;font-size:16px;color:var(--g)}.tag{display:inline-block;background:#eef3ee;color:var(--g);padding:4px 8px;border-radius:99px;font-size:12px;margin:3px 4px 3px 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.member{padding:11px;background:#f8f9f6;border-radius:10px;margin:8px 0}.member b{color:var(--g)}.member-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 12px;font-size:13px}
+.youth-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.youth-toggle{width:100%;text-align:left;background:#e8eee9;color:var(--g);padding:14px;font-weight:700}.youth-toggle[aria-expanded="true"]{background:var(--g);color:#fff}.youth-panel{margin-top:12px;overflow-x:auto}.youth-panel table{width:100%;border-collapse:collapse;min-width:560px}.youth-panel th,.youth-panel td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.youth-panel th{color:var(--muted);font-size:13px}.youth-panel td{font-size:14px}
 .hidden{display:none!important}.msg{padding:11px;border-radius:10px;background:#eef3ee;color:var(--g);font-size:13px;margin:10px 0}.err{background:#fae9e7;color:var(--red)}
 label{display:block;font-weight:650;font-size:13px;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);padding:18px;box-shadow:0 12px 45px #0004}dialog::backdrop{background:#10241fcc}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:650px){.category-buttons{grid-template-columns:1fr}.group-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr 1fr}.tools button{grid-column:1/-1}.family-top{display:block}.member-grid,.formgrid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr 1fr}.tools button{grid-column:1/-1}.family-top{display:block}.member-grid,.formgrid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -68,39 +54,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       </div>
       <p class="muted">*Counts rows in sacramental_records, if that table is accessible.</p>
     </div>
-    <div class="card" id="teenYouthSection">
-      <div class="bar">
-        <div>
-          <h2>Teens &amp; Youth / இளையோர்</h2>
-          <p class="muted">Age is calculated from date of birth. Teens: 13–18; Youth: 19–27.</p>
-        </div>
-        <span class="tag" id="teenYouthTotal">0 members</span>
+    <div class="card" id="youthCard">
+      <div class="bar"><h2>Teens &amp; Youth / இளையோர்</h2><span class="tag" id="youthTotal">0 members</span></div>
+      <p class="muted">Age is calculated from date of birth. Teens: 13–18; Youth: 19–27.</p>
+      <div class="youth-buttons">
+        <button type="button" class="youth-toggle" data-youth="teenB" aria-expanded="false">Teen boys (13–18) / இளம் ஆண்கள்</button>
+        <button type="button" class="youth-toggle" data-youth="teenG" aria-expanded="false">Teen girls (13–18) / இளம் பெண்கள்</button>
+        <button type="button" class="youth-toggle" data-youth="youthM" aria-expanded="false">Youth men (19–27) / இளைஞர்கள்</button>
+        <button type="button" class="youth-toggle" data-youth="youthF" aria-expanded="false">Youth women (19–27) / இளம் பெண்கள்</button>
       </div>
-      <div class="category-buttons" role="group" aria-label="Choose Teens and Youth category">
-        <button type="button" class="secondary category-button" data-category="adminTeenBoys" aria-expanded="false">Teen boys (13–18) / இளம் ஆண்கள்</button>
-        <button type="button" class="secondary category-button" data-category="adminTeenGirls" aria-expanded="false">Teen girls (13–18) / இளம் பெண்கள்</button>
-        <button type="button" class="secondary category-button" data-category="adminYouthMen" aria-expanded="false">Youth men (19–27) / இளைஞர்கள்</button>
-        <button type="button" class="secondary category-button" data-category="adminYouthWomen" aria-expanded="false">Youth women (19–27) / இளம் பெண்கள்</button>
-      </div>
-      <p class="muted" id="categoryPrompt">Select a category to view its members.</p>
-      <div class="group-grid">
-        <section class="group-panel" data-panel="adminTeenBoys">
-          <h3>Teen boys (13–18) / இளம் ஆண்கள்</h3>
-          <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminTeenBoys"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-        </section>
-        <section class="group-panel" data-panel="adminTeenGirls">
-          <h3>Teen girls (13–18) / இளம் பெண்கள்</h3>
-          <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminTeenGirls"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-        </section>
-        <section class="group-panel" data-panel="adminYouthMen">
-          <h3>Youth men (19–27) / இளைஞர்கள்</h3>
-          <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminYouthMen"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-        </section>
-        <section class="group-panel" data-panel="adminYouthWomen">
-          <h3>Youth women (19–27) / இளம் பெண்கள்</h3>
-          <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminYouthWomen"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-        </section>
-      </div>
+      <p class="muted" id="youthHint">Select a category to view its members.</p>
+      <div id="youthPanel" class="youth-panel hidden"></div>
     </div>
     <div class="card">
       <div class="bar"><h2>Family register</h2><button class="secondary" id="csv">Export CSV</button></div>
@@ -159,218 +123,32 @@ async function loadAll(){
   $('anbiyamsN').textContent=new Set(families.map(f=>f.anbiyam).filter(Boolean)).size;
   const counts={teenB:0,teenG:0,youthM:0,youthF:0};members.forEach(m=>{const g=group(m);if(g)counts[g]++});
   Object.entries(counts).forEach(([k,v])=>$(k).textContent=v);
-  const {count,error}=await db.from('sacramental_records').select('*',{count:'exact',head:true});
-  $('sacramentsN').textContent=error?'—':(count??0);
-  const opts=[...new Set(families.map(f=>f.anbiyam).filter(Boolean))].sort();
-  $('anbiyam').innerHTML='<option value="">All Anbiyams</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
-  renderFamilies();
-  renderTeenYouth();
-  $('globalMsg').classList.add('hidden');
-}
-function renderTeenYouth(){
-  const familyById=new Map(families.map(f=>[f.id,f]));
-  const buckets={
-    teenB:[],teenG:[],youthM:[],youthF:[]
-  };
-  members.forEach(m=>{
-    const years=age(m.date_of_birth);
-    if(years===null)return;
-    let key=null;
-    if(years>=13&&years<=18)key=m.gender==='Male'?'teenB':m.gender==='Female'?'teenG':null;
-    else if(years>=19&&years<=27)key=m.gender==='Male'?'youthM':m.gender==='Female'?'youthF':null;
-    if(!key)return;
-    const f=familyById.get(m.family_id)||{};
-    buckets[key].push({name:m.full_name||'',age:years,head:f.head_name||'',phone:f.phone||'',anbiyam:f.anbiyam||''});
-  });
-  const targets={teenB:'adminTeenBoys',teenG:'adminTeenGirls',youthM:'adminYouthMen',youthF:'adminYouthWomen'};
-  let total=0;
-  Object.entries(targets).forEach(([key,id])=>{
-    const body=$(id),rows=buckets[key].sort((a,b)=>a.name.localeCompare(b.name));
-    total+=rows.length;
-    body.innerHTML=rows.length?rows.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.age}</td><td>${esc(m.head)}</td><td>${esc(m.phone)}</td><td>${esc(m.anbiyam)}</td></tr>`).join(''):'<tr><td colspan="5" class="group-empty">No members in this group / இந்தப் பிரிவில் பதிவுகள் இல்லை</td></tr>';
-  });
-  $('teenYouthTotal').textContent=`${total} members`;
-}
-function renderFamilies(){
-  const q=$('search').value.trim().toLowerCase(),a=$('anbiyam').value;
-  const rows=families.filter(f=>(!a||f.anbiyam===a)&&[f.family_code,f.head_name,f.phone,f.house_name,f.address,f.anbiyam].some(v=>String(v||'').toLowerCase().includes(q)));
-  $('resultCount').textContent=`Showing ${rows.length} of ${families.length} families`;
-  const host=$('familiesList');host.innerHTML='';
-  if(!rows.length){host.innerHTML='<p class="muted">No matching families found.</p>';return}
-  rows.forEach(f=>{
-    const ms=members.filter(m=>m.family_id===f.id);
-    const div=document.createElement('article');div.className='family';
-    div.innerHTML=`<div class="family-top"><div><div class="family-name">${esc(f.head_name)}</div><div class="muted">${esc(f.family_code||'')} · ${esc(f.phone||'')}</div><div><span class="tag">${esc(f.anbiyam||'No Anbiyam')}</span><span class="tag">${ms.length} members</span></div></div><div class="actions"><button class="secondary viewBtn">View</button><button class="secondary editBtn">Edit</button><button class="danger deleteBtn">Delete</button></div></div><div class="details hidden"></div>`;
-    const details=div.querySelector('.details');
-    div.querySelector('.viewBtn').onclick=()=>{
-      details.classList.toggle('hidden');
-      if(!details.dataset.loaded){details.innerHTML=familyDetails(f,ms);details.dataset.loaded='1'}
-      div.querySelector('.viewBtn').textContent=details.classList.contains('hidden')?'View':'Hide';
-    };
-    div.querySelector('.editBtn').onclick=()=>openEdit(f);
-    div.querySelector('.deleteBtn').onclick=()=>deleteFamily(f);
-    host.appendChild(div);
-  });
-}
-function familyDetails(f,ms){
-  const head=`<div class="member-grid"><div><b>House:</b> ${esc(f.house_name||'—')}</div><div><b>Village:</b> ${esc(f.village||'—')}</div><div><b>Address:</b> ${esc(f.address||'—')}</div><div><b>Registered:</b> ${esc(f.registered_on||'—')}</div><div><b>GPS:</b> ${f.gps_latitude&&f.gps_longitude?esc(f.gps_latitude+', '+f.gps_longitude):'—'}</div></div>`;
-  const people=ms.length?ms.map(m=>`<div class="member"><b>${esc(m.full_name)}</b> · ${esc(m.relationship||'')}<div class="member-grid"><div>DOB: ${esc(m.date_of_birth||'—')}</div><div>Gender: ${esc(m.gender||'—')}</div><div>Occupation: ${esc(m.occupation||'—')}</div><div>Marital status: ${esc(m.marital_status||'—')}</div><div>Baptism: ${esc(m.baptism_date||'—')} · ${esc(m.baptism_place||'')}</div><div>Confirmation: ${esc(m.confirmation_date||'—')} · ${esc(m.confirmation_place||'')}</div><div>Marriage: ${esc(m.marriage_date||'—')} · ${esc(m.marriage_place||'')}</div></div></div>`).join(''):'<p class="muted">No family members recorded.</p>';
-  return head+'<h3 style="margin-top:14px">Family members and sacramental details</h3>'+people;
-}
-function openEdit(f){
-  $('editId').value=f.id;$('eHead').value=f.head_name||'';$('ePhone').value=f.phone||'';$('eHouse').value=f.house_name||'';$('eAnbiyam').value=f.anbiyam||'';$('eVillage').value=f.village||'';$('eDate').value=f.registered_on||'';$('eAddress').value=f.address||'';
-  $('editDialog').showModal();
-}
-$('editForm').onsubmit=async e=>{
-  e.preventDefault();const id=$('editId').value;
-  const changes={head_name:$('eHead').value.trim(),phone:$('ePhone').value.trim(),house_name:$('eHouse').value.trim(),anbiyam:$('eAnbiyam').value.trim(),village:$('eVillage').value.trim(),registered_on:$('eDate').value||null,address:$('eAddress').value.trim()};
-  try{const {error}=await db.from('families').update(changes).eq('id',id);if(error)throw error;$('editDialog').close();await loadAll();notice('Family details updated.')}catch(err){notice('Update failed: '+err.message,true)}
-};
-$('cancelEdit').onclick=()=>$('editDialog').close();
-async function deleteFamily(f){
-  if(!confirm(`Permanently delete ${f.head_name} (${f.family_code||'family'}) and all linked member records? This cannot be undone.`))return;
-  try{
-    const {error:memberError}=await db.from('family_members').delete().eq('family_id',f.id);
-    if(memberError)throw memberError;
-    const {error:familyError}=await db.from('families').delete().eq('id',f.id);
-    if(familyError)throw familyError;
-    await loadAll();notice('Family and linked member records deleted.');
-  }catch(err){notice('Delete failed: '+err.message,true)}
-}
-document.querySelectorAll('.category-button').forEach(button=>{
-  button.onclick=()=>{
-    const target=button.dataset.category;
-    const wasOpen=button.classList.contains('active');
-    document.querySelectorAll('.category-button').forEach(b=>{
-      b.classList.remove('active');b.setAttribute('aria-expanded','false');
-    });
-    document.querySelectorAll('.group-panel').forEach(panel=>panel.classList.remove('active'));
-    if(wasOpen){
-      $('categoryPrompt').textContent='Select a category to view its members.';
-    }else{
-      button.classList.add('active');button.setAttribute('aria-expanded','true');
-      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
-      $('categoryPrompt').textContent='Showing the selected category.';
-    }
-  };
-});
-$('search').oninput=renderFamilies;$('anbiyam').onchange=renderFamilies;
-$('clear').onclick=()=>{$('search').value='';$('anbiyam').value='';renderFamilies()};
-$('refresh').onclick=()=>loadAll().catch(e=>notice(e.message,true));
-$('csv').onclick=()=>{
- const rows=[['Family ID','Family head','Phone','Anbiyam','House name','Address','Village','Members'],...families.map(f=>[f.family_code,f.head_name,f.phone,f.anbiyam,f.house_name,f.address,f.village,members.filter(m=>m.family_id===f.id).length])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='sacred-heart-parish-families.csv';a.click();URL.revokeObjectURL(a.href);
-};
-$('loginBtn').onclick=async()=>{
- $('loginMsg').textContent='Signing in…';
- try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await checkAdmin(data.user)}
- catch(e){$('loginMsg').textContent=e.message}
-};
-$('logout').onclick=async()=>{await db.auth.signOut();showLogin()};
-if(!window.PARISH_CONFIG?.supabaseUrl||!window.PARISH_CONFIG?.supabaseAnonKey){$('loginMsg').textContent='Database configuration is missing. Keep config.js in this folder.'}
-else{
- db=window.supabase.createClient(PARISH_CONFIG.supabaseUrl,PARISH_CONFIG.supabaseAnonKey);
- db.auth.getSession().then(async({data})=>{if(data.session){try{await checkAdmin(data.session.user)}catch(e){notice(e.message,true);await db.auth.signOut();showLogin()}}});
- db.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT')showLogin()});
-}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false});
-$('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('admin-sw.js').catch(()=>{}));
-</script>
-</body></html>.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr 1fr}.tools button{grid-column:1/-1}.family-top{display:block}.member-grid,.formgrid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-<div class="hero"><img src="sacred-heart-header.jpg" alt="Sacred Heart of Jesus and Sacred Heart Church, Madhagondapalli"></div>
-<div class="wrap">
-  <section id="login" class="card">
-    <h1>Parish Administrator</h1><p class="muted">Sacred Heart Church · Madhagondapalli</p>
-    <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" placeholder="Administrator email">
-    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
-    <div class="actions"><button id="loginBtn">Sign in</button></div><div id="loginMsg" class="muted" role="status"></div>
-  </section>
-
-  <section id="app" class="hidden">
-    <div class="bar"><div><h1>Admin Dashboard</h1><div class="muted" id="signedIn"></div></div><div class="actions"><button class="secondary" id="refresh">Refresh</button><button class="secondary" id="installBtn" hidden>Install app</button><button class="secondary" id="logout">Sign out</button></div></div>
-    <div class="card">
-      <h2>Parish overview</h2>
-      <div class="stats">
-        <div class="stat"><b id="familiesN">—</b><span>Families</span></div>
-        <div class="stat"><b id="membersN">—</b><span>Members</span></div>
-        <div class="stat"><b id="anbiyamsN">—</b><span>Anbiyams</span></div>
-        <div class="stat"><b id="sacramentsN">—</b><span>Sacramental entries*</span></div>
-        <div class="stat"><b id="teenB">—</b><span>Teen boys (13–18)</span></div>
-        <div class="stat"><b id="teenG">—</b><span>Teen girls (13–18)</span></div>
-        <div class="stat"><b id="youthM">—</b><span>Youth men (19–27)</span></div>
-        <div class="stat"><b id="youthF">—</b><span>Youth women (19–27)</span></div>
-      </div>
-      <p class="muted">*Counts rows in sacramental_records, if that table is accessible.</p>
-    </div>
-    <div class="card">
-      <div class="bar"><h2>Family register</h2><button class="secondary" id="csv">Export CSV</button></div>
-      <div class="tools"><input id="search" placeholder="Search family, phone or ID"><select id="anbiyam"><option value="">All Anbiyams</option></select><button id="clear">Clear filters</button></div>
-      <div class="muted" id="resultCount"></div>
-      <div id="familiesList"></div>
-    </div>
-  </section>
-  <div id="globalMsg" class="msg hidden" role="status"></div>
-  <footer>Private parish administration · Sacred Heart Church, Madhagondapalli</footer>
-</div>
-
-<dialog id="editDialog">
-  <h2>Edit family details</h2>
-  <form id="editForm">
-    <input type="hidden" id="editId">
-    <div class="formgrid">
-      <div><label>Family head</label><input id="eHead" required></div>
-      <div><label>Mobile number</label><input id="ePhone" required></div>
-      <div><label>House name</label><input id="eHouse"></div>
-      <div><label>Anbiyam</label><input id="eAnbiyam"></div>
-      <div><label>Village</label><input id="eVillage"></div>
-      <div><label>Registered on</label><input id="eDate" type="date"></div>
-      <div style="grid-column:1/-1"><label>Address</label><input id="eAddress"></div>
-    </div>
-    <div class="dialog-actions"><button type="button" class="secondary" id="cancelEdit">Cancel</button><button type="submit">Save changes</button></div>
-  </form>
-</dialog>
-
-<script src="config.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-let db=null,sessionUser=null,families=[],members=[],deferredInstall=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const age=d=>{if(!d)return null;const b=new Date(d+'T00:00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a};
-const group=(m)=>{const a=age(m.date_of_birth);if(a===null)return null;if(a>=13&&a<=18)return m.gender==='Male'?'teenB':m.gender==='Female'?'teenG':null;if(a>=19&&a<=27)return m.gender==='Male'?'youthM':m.gender==='Female'?'youthF':null;return null};
-function notice(t,isErr=false){$('globalMsg').textContent=t;$('globalMsg').classList.remove('hidden');$('globalMsg').classList.toggle('err',isErr)}
-function showLogin(){ $('app').classList.add('hidden');$('login').classList.remove('hidden'); }
-async function checkAdmin(user){
-  const {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).single();
-  if(error)throw error;
-  if(data?.role!=='admin')throw new Error('This account is not marked as an administrator. Ask the parish database administrator to set profiles.role to admin.');
-  sessionUser=user;$('signedIn').textContent=(data.full_name||user.email)+' · '+user.email;
-  $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  await loadAll();
-}
-async function loadAll(){
-  notice('Loading parish records…');
-  const [fr,mr]=await Promise.all([
-    db.from('families').select('*').order('head_name'),
-    db.from('family_members').select('*').order('full_name')
-  ]);
-  if(fr.error)throw fr.error;if(mr.error)throw mr.error;
-  families=fr.data||[];members=mr.data||[];
-  $('familiesN').textContent=families.length;$('membersN').textContent=members.length;
-  $('anbiyamsN').textContent=new Set(families.map(f=>f.anbiyam).filter(Boolean)).size;
-  const counts={teenB:0,teenG:0,youthM:0,youthF:0};members.forEach(m=>{const g=group(m);if(g)counts[g]++});
-  Object.entries(counts).forEach(([k,v])=>$(k).textContent=v);
+  $('youthTotal').textContent=Object.values(counts).reduce((a,b)=>a+b,0)+' members';
+  renderYouth();
   const {count,error}=await db.from('sacramental_records').select('*',{count:'exact',head:true});
   $('sacramentsN').textContent=error?'—':(count??0);
   const opts=[...new Set(families.map(f=>f.anbiyam).filter(Boolean))].sort();
   $('anbiyam').innerHTML='<option value="">All Anbiyams</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
   renderFamilies();$('globalMsg').classList.add('hidden');
 }
+let selectedYouthGroup=null;
+const youthLabels={teenB:'Teen boys (13–18)',teenG:'Teen girls (13–18)',youthM:'Youth men (19–27)',youthF:'Youth women (19–27)'};
+function renderYouth(){
+  const panel=$('youthPanel');
+  if(!selectedYouthGroup){panel.classList.add('hidden');$('youthHint').classList.remove('hidden');return;}
+  const rows=members.filter(m=>group(m)===selectedYouthGroup).map(m=>{
+    const f=families.find(x=>x.id===m.family_id)||{};
+    return {m,f,a:age(m.date_of_birth)};
+  }).sort((x,y)=>String(x.m.full_name||'').localeCompare(String(y.m.full_name||'')));
+  panel.innerHTML=rows.length?`<h3>${youthLabels[selectedYouthGroup]}</h3><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody>${rows.map(({m,f,a})=>`<tr><td>${esc(m.full_name||'')}</td><td>${a??'—'}</td><td>${esc(f.head_name||'—')}</td><td>${esc(f.phone||'—')}</td><td>${esc(f.anbiyam||'—')}</td></tr>`).join('')}</tbody></table>`:`<h3>${youthLabels[selectedYouthGroup]}</h3><p class="muted">No members in this category.</p>`;
+  panel.classList.remove('hidden');$('youthHint').classList.add('hidden');
+}
+document.querySelectorAll('.youth-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+  const key=btn.dataset.youth;
+  selectedYouthGroup=selectedYouthGroup===key?null:key;
+  document.querySelectorAll('.youth-toggle').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.youth===selectedYouthGroup)));
+  renderYouth();
+}));
 function renderFamilies(){
   const q=$('search').value.trim().toLowerCase(),a=$('anbiyam').value;
   const rows=families.filter(f=>(!a||f.anbiyam===a)&&[f.family_code,f.head_name,f.phone,f.house_name,f.address,f.anbiyam].some(v=>String(v||'').toLowerCase().includes(q)));
@@ -439,6 +217,6 @@ else{
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false});
 $('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('admin-sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('admin-sw.js?v=2').catch(()=>{}));
 </script>
 </body></html>

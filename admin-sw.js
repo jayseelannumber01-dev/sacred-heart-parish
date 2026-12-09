@@ -1,4 +1,4 @@
-const CACHE='sacred-heart-admin-v3';
+const CACHE='sacred-heart-admin-v2';
 const CORE=['./admin.html','./admin.webmanifest','./sacred-heart-header.jpg','./admin-icon-192.png','./admin-icon-512.png','./config.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
