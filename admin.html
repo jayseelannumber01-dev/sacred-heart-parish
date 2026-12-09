@@ -18,7 +18,12 @@ h1{font-size:20px;margin:0;color:var(--g)}h2{font-size:18px;margin:0 0 12px;colo
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #d7ded8}input,select{background:#fff;width:100%;min-width:0}button{background:var(--g2);color:#fff;border:0;font-weight:650;cursor:pointer}button.secondary{background:#e8eee9;color:var(--g)}button.danger{background:#fae9e7;color:var(--red)}button:disabled{opacity:.55}
 .tools{display:grid;grid-template-columns:1.5fr 1fr auto;gap:9px;margin:12px 0}.family{border:1px solid var(--line);border-radius:13px;background:#fff;padding:14px;margin:10px 0}
 
-.group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.category-button{width:100%;text-align:left;justify-content:flex-start}
+.category-button.active{background:var(--g);color:#fff}
+.group-panel{display:none}
+.group-panel.active{display:block}
+.group-grid{display:grid;grid-template-columns:1fr;gap:12px}
 .group-panel{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .group-panel h3{color:var(--g);margin:0 0 8px;font-size:15px}
 .group-table-wrap{overflow-x:auto}
@@ -33,7 +38,7 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 label{display:block;font-weight:650;font-size:13px;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);padding:18px;box-shadow:0 12px 45px #0004}dialog::backdrop{background:#10241fcc}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:650px){.group-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr 1fr}.tools button{grid-column:1/-1}.family-top{display:block}.member-grid,.formgrid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}}
+@media(max-width:650px){.category-buttons{grid-template-columns:1fr}.group-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr 1fr}.tools button{grid-column:1/-1}.family-top{display:block}.member-grid,.formgrid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -71,20 +76,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         </div>
         <span class="tag" id="teenYouthTotal">0 members</span>
       </div>
+      <div class="category-buttons" role="group" aria-label="Choose Teens and Youth category">
+        <button type="button" class="secondary category-button" data-category="adminTeenBoys" aria-expanded="false">Teen boys (13–18) / இளம் ஆண்கள்</button>
+        <button type="button" class="secondary category-button" data-category="adminTeenGirls" aria-expanded="false">Teen girls (13–18) / இளம் பெண்கள்</button>
+        <button type="button" class="secondary category-button" data-category="adminYouthMen" aria-expanded="false">Youth men (19–27) / இளைஞர்கள்</button>
+        <button type="button" class="secondary category-button" data-category="adminYouthWomen" aria-expanded="false">Youth women (19–27) / இளம் பெண்கள்</button>
+      </div>
+      <p class="muted" id="categoryPrompt">Select a category to view its members.</p>
       <div class="group-grid">
-        <section class="group-panel">
+        <section class="group-panel" data-panel="adminTeenBoys">
           <h3>Teen boys (13–18) / இளம் ஆண்கள்</h3>
           <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminTeenBoys"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
         </section>
-        <section class="group-panel">
+        <section class="group-panel" data-panel="adminTeenGirls">
           <h3>Teen girls (13–18) / இளம் பெண்கள்</h3>
           <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminTeenGirls"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
         </section>
-        <section class="group-panel">
+        <section class="group-panel" data-panel="adminYouthMen">
           <h3>Youth men (19–27) / இளைஞர்கள்</h3>
           <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminYouthMen"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
         </section>
-        <section class="group-panel">
+        <section class="group-panel" data-panel="adminYouthWomen">
           <h3>Youth women (19–27) / இளம் பெண்கள்</h3>
           <div class="group-table-wrap"><table class="group-table"><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody id="adminYouthWomen"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
         </section>
@@ -225,6 +237,23 @@ async function deleteFamily(f){
     await loadAll();notice('Family and linked member records deleted.');
   }catch(err){notice('Delete failed: '+err.message,true)}
 }
+document.querySelectorAll('.category-button').forEach(button=>{
+  button.onclick=()=>{
+    const target=button.dataset.category;
+    const wasOpen=button.classList.contains('active');
+    document.querySelectorAll('.category-button').forEach(b=>{
+      b.classList.remove('active');b.setAttribute('aria-expanded','false');
+    });
+    document.querySelectorAll('.group-panel').forEach(panel=>panel.classList.remove('active'));
+    if(wasOpen){
+      $('categoryPrompt').textContent='Select a category to view its members.';
+    }else{
+      button.classList.add('active');button.setAttribute('aria-expanded','true');
+      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
+      $('categoryPrompt').textContent='Showing the selected category.';
+    }
+  };
+});
 $('search').oninput=renderFamilies;$('anbiyam').onchange=renderFamilies;
 $('clear').onclick=()=>{$('search').value='';$('anbiyam').value='';renderFamilies()};
 $('refresh').onclick=()=>loadAll().catch(e=>notice(e.message,true));
