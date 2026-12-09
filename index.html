@@ -128,11 +128,11 @@ $('language').addEventListener('change',e=>setLanguage(e.target.value));
 function relationshipOptions(isHead,headGender){
   if(isHead)return [['Head of Family','Head of Family / குடும்பத் தலைவர்']];
   const spouseLabel=headGender==='Male'?'Wife / மனைவி':headGender==='Female'?'Husband / கணவர்':'Spouse / துணைவர்';
-  const parentLabel=headGender==='Male'?'Father / தந்தை':'Parent / பெற்றோர்';
   return [
     ['Spouse',spouseLabel],['Son','Son / மகன்'],['Daughter','Daughter / மகள்'],
-    ['Father',parentLabel],['Mother','Mother / தாய்'],['Brother','Brother / சகோதரன்'],
-    ['Sister','Sister / சகோதரி'],['Grandfather','Grandfather / தாத்தா'],
+    ['Father','Father / தந்தை'],['Mother','Mother / தாய்'],
+    ['Father-in-law','Father-in-law / மாமனார்'],['Mother-in-law','Mother-in-law / மாமியார்'],
+    ['Brother','Brother / சகோதரன்'],['Sister','Sister / சகோதரி'],['Grandfather','Grandfather / தாத்தா'],
     ['Grandmother','Grandmother / பாட்டி'],['Grandson','Grandson / பேரன்'],
     ['Granddaughter','Granddaughter / பேத்தி'],['Other','Other / மற்றவர்']
   ];
