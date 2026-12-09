@@ -162,10 +162,13 @@ function configureOccupationField(card, savedOccupation=''){
     detail.placeholder=studying
       ?'Enter degree / course (e.g. B.A. English, B.Com, B.Sc. Nursing)'
       :'Enter occupation or relevant details';
-    detail.required=!!type.value;
+    // Homemaker is a complete occupation choice; extra details are optional.
+    detail.required=!!type.value && type.value!=='Homemaker';
     hint.textContent=studying
       ?'Enter the current course or degree name. Example: B.A. English, B.Com, B.Sc. Nursing, Diploma.'
-      :'Enter the occupation or additional details.';
+      :type.value==='Homemaker'
+        ?'Additional details are optional.'
+        :'Enter the occupation or additional details.';
     detail.classList.toggle('hidden',!type.value);
   };
   type.addEventListener('change',update);
