@@ -383,9 +383,33 @@ function renderFamilies(rows){
     const action=document.createElement('td');
     if(isAdmin||f.created_by===currentUser?.id){
       const edit=document.createElement('button');edit.type='button';edit.textContent='Edit / திருத்து';edit.onclick=()=>editFamily(f.id);action.appendChild(edit);
+      const del=document.createElement('button');del.type='button';del.textContent='Delete / நீக்கு';del.style.marginLeft='6px';del.className='danger';
+      del.onclick=()=>deleteFamily(f.id, f.family_code||f.head_name||'this family');
+      action.appendChild(del);
     }else action.textContent='View only / பார்வைக்கு மட்டும்';
     tr.appendChild(action);$('familyRows').appendChild(tr);
   });
+}
+
+async function deleteFamily(id,label){
+  if(!currentUser)return;
+  const family=allFamilies.find(f=>f.id===id);
+  if(!family || (!isAdmin && family.created_by!==currentUser.id)){
+    alert('You can delete only families that you registered.');
+    return;
+  }
+  if(!confirm(`Permanently delete ${label} and all its member records? This cannot be undone.`))return;
+  try{
+    const {error:memberError}=await db.from('family_members').delete().eq('family_id',id);
+    if(memberError)throw memberError;
+    const {error:familyError}=await db.from('families').delete().eq('id',id);
+    if(familyError)throw familyError;
+    alert('Family record deleted successfully.');
+    await loadData();
+  }catch(err){
+    console.error(err);
+    alert('Could not delete this family. Check the Supabase DELETE policies. '+err.message);
+  }
 }
 
 async function editFamily(id){
