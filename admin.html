@@ -19,7 +19,7 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 .tools{display:grid;grid-template-columns:1.5fr 1fr auto;gap:9px;margin:12px 0}.family{border:1px solid var(--line);border-radius:13px;background:#fff;padding:14px;margin:10px 0}
 .family-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.family-name{font-weight:750;font-size:16px;color:var(--g)}.tag{display:inline-block;background:#eef3ee;color:var(--g);padding:4px 8px;border-radius:99px;font-size:12px;margin:3px 4px 3px 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.member{padding:11px;background:#f8f9f6;border-radius:10px;margin:8px 0}.member b{color:var(--g)}.member-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 12px;font-size:13px}
-.youth-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.youth-toggle{width:100%;text-align:left;background:#e8eee9;color:var(--g);padding:14px;font-weight:700}.youth-toggle[aria-expanded="true"]{background:var(--g);color:#fff}.youth-panel{margin-top:12px;overflow-x:auto}.youth-panel table{width:100%;border-collapse:collapse;min-width:560px}.youth-panel th,.youth-panel td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.youth-panel th{color:var(--muted);font-size:13px}.youth-panel td{font-size:14px}
+.youth-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.youth-toggle{width:100%;text-align:left;background:#e8eee9;color:var(--g);padding:14px;font-weight:700}.youth-toggle[aria-expanded="true"]{background:var(--g);color:#fff}.youth-panel{margin-top:12px;overflow-x:auto}.youth-panel table{width:100%;border-collapse:collapse;min-width:560px}.youth-panel th,.youth-panel td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.youth-panel th{color:var(--muted);font-size:13px}.youth-panel td{font-size:14px}.youth-anbiyam-group{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fff}.youth-anbiyam-title{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--g);font-weight:750;margin:0 0 8px}.youth-count{font-size:12px;font-weight:650;background:#eef3ee;border-radius:99px;padding:4px 9px;color:var(--g)}
 .hidden{display:none!important}.msg{padding:11px;border-radius:10px;background:#eef3ee;color:var(--g);font-size:13px;margin:10px 0}.err{background:#fae9e7;color:var(--red)}
 label{display:block;font-weight:650;font-size:13px;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);padding:18px;box-shadow:0 12px 45px #0004}dialog::backdrop{background:#10241fcc}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
@@ -63,7 +63,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         <button type="button" class="youth-toggle" data-youth="youthM" aria-expanded="false">Youth men (19–27) / இளைஞர்கள்</button>
         <button type="button" class="youth-toggle" data-youth="youthF" aria-expanded="false">Youth women (19–27) / இளம் பெண்கள்</button>
       </div>
-      <p class="muted" id="youthHint">Select a category to view its members.</p>
+      <div id="youthFilters" class="tools hidden" style="grid-template-columns:1fr;margin-top:12px">
+        <select id="youthAnbiyam" aria-label="Filter youngsters by Anbiyam">
+          <option value="">All Anbiyams</option>
+        </select>
+      </div>
+      <p class="muted" id="youthHint">Select a category to view its members. They will be grouped by Anbiyam.</p>
       <div id="youthPanel" class="youth-panel hidden"></div>
     </div>
     <div class="card">
@@ -128,21 +133,48 @@ async function loadAll(){
   const {count,error}=await db.from('sacramental_records').select('*',{count:'exact',head:true});
   $('sacramentsN').textContent=error?'—':(count??0);
   const opts=[...new Set(families.map(f=>f.anbiyam).filter(Boolean))].sort();
-  $('anbiyam').innerHTML='<option value="">All Anbiyams</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
-  renderFamilies();$('globalMsg').classList.add('hidden');
+  const anbiyamOptions='<option value="">All Anbiyams</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('anbiyam').innerHTML=anbiyamOptions;
+  $('youthAnbiyam').innerHTML=anbiyamOptions;
+  renderFamilies();renderYouth();$('globalMsg').classList.add('hidden');
 }
 let selectedYouthGroup=null;
 const youthLabels={teenB:'Teen boys (13–18)',teenG:'Teen girls (13–18)',youthM:'Youth men (19–27)',youthF:'Youth women (19–27)'};
 function renderYouth(){
   const panel=$('youthPanel');
-  if(!selectedYouthGroup){panel.classList.add('hidden');$('youthHint').classList.remove('hidden');return;}
+  const filters=$('youthFilters');
+  if(!selectedYouthGroup){
+    panel.classList.add('hidden');
+    filters.classList.add('hidden');
+    $('youthHint').classList.remove('hidden');
+    return;
+  }
+  filters.classList.remove('hidden');
+  const selectedAnbiyam=$('youthAnbiyam').value;
   const rows=members.filter(m=>group(m)===selectedYouthGroup).map(m=>{
     const f=families.find(x=>x.id===m.family_id)||{};
     return {m,f,a:age(m.date_of_birth)};
-  }).sort((x,y)=>String(x.m.full_name||'').localeCompare(String(y.m.full_name||'')));
-  panel.innerHTML=rows.length?`<h3>${youthLabels[selectedYouthGroup]}</h3><table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th><th>Anbiyam</th></tr></thead><tbody>${rows.map(({m,f,a})=>`<tr><td>${esc(m.full_name||'')}</td><td>${a??'—'}</td><td>${esc(f.head_name||'—')}</td><td>${esc(f.phone||'—')}</td><td>${esc(f.anbiyam||'—')}</td></tr>`).join('')}</tbody></table>`:`<h3>${youthLabels[selectedYouthGroup]}</h3><p class="muted">No members in this category.</p>`;
-  panel.classList.remove('hidden');$('youthHint').classList.add('hidden');
+  }).filter(x=>!selectedAnbiyam||x.f.anbiyam===selectedAnbiyam)
+    .sort((x,y)=>String(x.f.anbiyam||'').localeCompare(String(y.f.anbiyam||'')) ||
+                 String(x.m.full_name||'').localeCompare(String(y.m.full_name||'')));
+
+  const grouped={};
+  rows.forEach(item=>{
+    const key=item.f.anbiyam||'No Anbiyam assigned';
+    (grouped[key] ||= []).push(item);
+  });
+  const groups=Object.entries(grouped);
+  const content=groups.length?groups.map(([anbiyam,items])=>`
+    <section class="youth-anbiyam-group">
+      <h3 class="youth-anbiyam-title"><span>${esc(anbiyam)}</span><span class="youth-count">${items.length} ${items.length===1?'member':'members'}</span></h3>
+      <table><thead><tr><th>Name</th><th>Age</th><th>Family head</th><th>Phone</th></tr></thead>
+      <tbody>${items.map(({m,f,a})=>`<tr><td>${esc(m.full_name||'')}</td><td>${a??'—'}</td><td>${esc(f.head_name||'—')}</td><td>${esc(f.phone||'—')}</td></tr>`).join('')}</tbody></table>
+    </section>`).join(''):`<p class="muted">No members in this category${selectedAnbiyam?' for the selected Anbiyam':''}.</p>`;
+  panel.innerHTML=`<h3>${youthLabels[selectedYouthGroup]} · ${rows.length} members</h3>${content}`;
+  panel.classList.remove('hidden');
+  $('youthHint').classList.add('hidden');
 }
+$('youthAnbiyam').addEventListener('change',renderYouth);
 document.querySelectorAll('.youth-toggle').forEach(btn=>btn.addEventListener('click',()=>{
   const key=btn.dataset.youth;
   selectedYouthGroup=selectedYouthGroup===key?null:key;
