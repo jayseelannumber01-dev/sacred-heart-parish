@@ -28,6 +28,122 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.notice{padding:11px;border-radius:9px;background:#edf4ef;color:#24513e;font-size:13px;margin:10px 0}.error{background:#fbeceb;color:#8b2e29}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:17px}.panel{padding:14px}}
+
+/* Full-width responsive layout correction */
+html, body { width:100% !important; max-width:100% !important; min-width:0 !important; margin:0 !important; overflow-x:hidden !important; }
+body { box-sizing:border-box !important; }
+header.church-banner { width:100% !important; max-width:none !important; margin:0 !important; }
+header.church-banner img { display:block !important; width:100% !important; max-width:100% !important; height:auto !important; }
+.top, main { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box !important; }
+main { padding-left:clamp(10px, 2vw, 24px) !important; padding-right:clamp(10px, 2vw, 24px) !important; }
+.top { padding-left:clamp(10px, 2vw, 24px) !important; padding-right:clamp(10px, 2vw, 24px) !important; }
+.panel { width:100% !important; max-width:none !important; box-sizing:border-box !important; }
+.grid, .stats { width:100% !important; min-width:0 !important; }
+.tablewrap { width:100% !important; max-width:100% !important; overflow-x:auto !important; }
+@media (max-width: 700px) {
+  .grid { grid-template-columns:minmax(0,1fr) !important; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .panel { padding:14px !important; }
+  input, select, textarea, button { max-width:100%; }
+}
+
+/* Sacred Heart responsive full-screen redesign */
+html, body {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body {
+  display: block !important;
+  overflow-x: hidden !important;
+  background: #f3f5f1 !important;
+}
+header.church-banner {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  background: #173e35 !important;
+}
+header.church-banner img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important;
+  object-fit: cover !important;
+}
+.top {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 1500px !important;
+  margin: 0 auto !important;
+  padding: 18px clamp(14px, 2.5vw, 36px) !important;
+}
+main {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1500px !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(14px, 2.5vw, 36px) 48px !important;
+}
+#appPanel, #loginPanel, #forgotPasswordPanel, #setPasswordPanel, #setupNotice {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+#appPanel > .panel {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 18px !important;
+  padding: clamp(18px, 2.2vw, 30px) !important;
+  border-radius: 18px !important;
+}
+#appPanel > .panel:first-child {
+  background: linear-gradient(135deg, #ffffff 0%, #f8faf7 100%) !important;
+}
+.stats {
+  display: grid !important;
+  width: 100% !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.stat {
+  min-width: 0 !important;
+  padding: 18px !important;
+  border: 1px solid #e4ebe4 !important;
+  border-radius: 14px !important;
+}
+.stat b { font-size: clamp(23px, 2.2vw, 32px) !important; }
+.stat span { font-size: 13px !important; }
+.tabs { gap: 10px !important; margin-bottom: 18px !important; }
+.tabs button { padding: 12px 18px !important; }
+.grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+.field.full { grid-column: 1 / -1 !important; }
+.member { padding: 18px !important; border-radius: 14px !important; }
+input, select, textarea { min-width: 0 !important; padding: 12px 13px !important; }
+button { min-height: 42px !important; }
+h2 { font-size: clamp(19px, 2vw, 25px) !important; }
+h3 { font-size: 16px !important; margin-top: 24px !important; }
+footer { width: 100% !important; }
+@media (max-width: 760px) {
+  .top, main { padding-left: 12px !important; padding-right: 12px !important; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .field.full { grid-column: auto !important; }
+  #appPanel > .panel { padding: 15px !important; }
+  .tabs button { flex: 1 1 auto !important; }
+}
+@media (min-width: 761px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
